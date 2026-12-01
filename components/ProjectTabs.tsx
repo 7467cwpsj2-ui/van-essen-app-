@@ -102,7 +102,7 @@ export function ProjectTabs({
     { key: "nacalculatie", label: "Nacalculatie", icon: <TrendingUp size={14} />, visible: showCalc },
     { key: "subsidie", label: "Subsidie", icon: <Leaf size={14} />, visible: showSubsidies },
     { key: "machtiging", label: "Machtiging", icon: <FileSignature size={14} />, visible: showAuthorization },
-    { key: "privechat", label: "Privéchat", icon: <Lock size={14} />, visible: showPrivateChat },
+    { key: "privechat", label: "Direct contact", icon: <Lock size={14} />, visible: showPrivateChat },
   ].filter((t) => t.visible);
 
   const shown = candidates.filter((t) => !hiddenTabs.includes(t.key));

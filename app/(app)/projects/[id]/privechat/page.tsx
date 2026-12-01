@@ -35,8 +35,8 @@ export default async function PrivateChatPage({ params }: { params: { id: string
 
   const hint =
     current.profile.role === "eigenaar"
-      ? "Privégesprek tussen jou en de klant — je team ziet dit nooit."
-      : "Privégesprek tussen jou en Van Essen Bouw & Onderhoud — hun team ziet dit nooit.";
+      ? "Direct contact tussen jou en de klant — je team ziet dit nooit."
+      : "Direct contact tussen jou en Van Essen Bouw & Onderhoud — hun team ziet dit nooit.";
 
   return (
     <ChatPanel
