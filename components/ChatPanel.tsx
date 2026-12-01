@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { FileText, Lock, Paperclip, Send } from "lucide-react";
 import { useRealtimeRefresh } from "@/lib/useRealtimeRefresh";
 import { FileCaptureButtons } from "@/components/FileCaptureButtons";
@@ -45,11 +45,20 @@ export function ChatPanel({
   const [preview, setPreview] = useState<string | null>(null);
   const [, startTransition] = useTransition();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatListRef = useRef<HTMLDivElement>(null);
 
   const resizeTextarea = (el: HTMLTextAreaElement) => {
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   };
+
+  // De chat moet openen bij het laatst gezegde bericht, niet bovenaan —
+  // en meeschuiven zodra er een nieuw bericht bij komt (verstuurd of
+  // binnengekomen via realtime).
+  useEffect(() => {
+    const el = chatListRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
 
   useRealtimeRefresh(realtimeTable, projectId);
 
@@ -102,7 +111,7 @@ export function ChatPanel({
         </div>
       )}
       {messages.length === 0 && <div className="empty-hint">Nog geen berichten.</div>}
-      <div className="chat-list">
+      <div className="chat-list" ref={chatListRef}>
         {messages.map((m) => (
           <div key={m.id} className={"chat-msg" + (m.author_id === currentUserId ? " mine" : "")}>
             <div className="chat-msg-top">
