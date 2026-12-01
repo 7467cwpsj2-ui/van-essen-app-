@@ -29,6 +29,8 @@ export function BouwplanningPanel({
   teamMembers,
   canEdit,
   conflicts = {},
+  showRealNames,
+  companyName,
 }: {
   projectId: string;
   phases: SchedulePhase[];
@@ -36,6 +38,8 @@ export function BouwplanningPanel({
   teamMembers: AssigneeTeamMember[];
   canEdit: boolean;
   conflicts?: Record<string, PhaseConflict[]>;
+  showRealNames: boolean;
+  companyName: string;
 }) {
   const [form, setForm] = useState({ title: "", assignee: "", assigneeTeamMemberIds: [] as string[], start: "", days: "", fixedDate: false });
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -113,6 +117,14 @@ export function BouwplanningPanel({
   const teamMemberName = (id: string) => teamMembers.find((m) => m.id === id)?.name || "?";
   const phaseAssigneeLabel = (p: SchedulePhase) =>
     p.assignee_team_member_ids.length > 0 ? p.assignee_team_member_ids.map(teamMemberName).join(", ") : p.assignee;
+  // Voor klanten/onderaannemers laten we de bedrijfsnaam zien i.p.v. de
+  // naam van het specifieke personeelslid — alleen voor de getoonde
+  // tekst, niet voor de kleur (die blijft op de echte naam gebaseerd,
+  // zodat fases visueel onderscheidbaar blijven).
+  const phaseAssigneeDisplay = (p: SchedulePhase) => {
+    const real = phaseAssigneeLabel(p);
+    return real && !showRealNames ? companyName : real;
+  };
 
   const computedEnd = form.start && Number(form.days) >= 1 ? endDateForWorkingDays(form.start, Number(form.days)) : "";
 
@@ -275,7 +287,7 @@ export function BouwplanningPanel({
                           className="gantt-conflict-icon"
                           title={
                             "Dubbele boeking voor " +
-                            phaseAssigneeLabel(i) +
+                            phaseAssigneeDisplay(i) +
                             ": " +
                             conflicts[i.id].map((c) => `${c.title} (${c.projectName})`).join(", ")
                           }
@@ -285,7 +297,7 @@ export function BouwplanningPanel({
                       )}
                     </div>
                     <div className="gantt-row-sub">
-                      {phaseAssigneeLabel(i) && <span>{phaseAssigneeLabel(i)}</span>}
+                      {phaseAssigneeDisplay(i) && <span>{phaseAssigneeDisplay(i)}</span>}
                       {linked.length > 0 && (
                         <span className="gantt-progress-tag">
                           {done}/{linked.length} taken
@@ -390,7 +402,7 @@ export function BouwplanningPanel({
                 <div className="access-summary-sub">
                   {fmtDate(detailPhase.start_date)} – {fmtDate(detailPhase.end_date)}
                 </div>
-                {phaseAssigneeLabel(detailPhase) && <div className="access-summary-sub">{phaseAssigneeLabel(detailPhase)}</div>}
+                {phaseAssigneeDisplay(detailPhase) && <div className="access-summary-sub">{phaseAssigneeDisplay(detailPhase)}</div>}
                 {linked.length > 0 && (
                   <div className="access-summary-sub">
                     {done}/{linked.length} taken afgerond

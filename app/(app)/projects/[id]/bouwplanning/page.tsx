@@ -20,7 +20,7 @@ export default async function BouwplanningPage({ params }: { params: { id: strin
   }
 
   const supabase = createClient();
-  const [{ data: phases }, { data: tasks }, { data: teamMembers }, { data: otherPhases }] = await Promise.all([
+  const [{ data: phases }, { data: tasks }, { data: teamMembers }, { data: otherPhases }, { data: settings }] = await Promise.all([
     supabase.from("schedule_phases").select("*").eq("project_id", params.id).order("start_date"),
     supabase.from("tasks").select("*").eq("project_id", params.id),
     supabase.from("team_members").select("*").order("name"),
@@ -29,7 +29,17 @@ export default async function BouwplanningPage({ params }: { params: { id: strin
       .select("id,project_id,title,assignee,assignee_team_member_ids,start_date,end_date,projects(name)")
       .neq("project_id", params.id)
       .or("assignee.not.is.null,assignee_team_member_ids.neq.{}"),
+    supabase.from("app_settings").select("company_name").eq("id", true).maybeSingle(),
   ]);
+
+  // Klanten en onderaannemers zien hier gewoon de bedrijfsnaam i.p.v.
+  // de naam van het specifieke personeelslid — dat personeel kan
+  // wisselen, en zij hoeven alleen te weten dat Van Essen eraan werkt.
+  // Eigen personeel ziet elkaars namen wel gewoon (nodig om te
+  // coördineren wie waaraan werkt).
+  const showRealNames =
+    current.profile.role === "eigenaar" || (current.profile.role === "team" && current.teamMember?.member_type === "personeel");
+  const companyName = (settings?.company_name as string | undefined) ?? "Van Essen Bouw & Onderhoud";
 
   const rows = (phases ?? []) as SchedulePhase[];
   const others = (otherPhases ?? []) as unknown as {
@@ -64,6 +74,8 @@ export default async function BouwplanningPage({ params }: { params: { id: strin
       teamMembers={((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name, trade: m.trade, member_type: m.member_type }))}
       canEdit={canEditSchedule(current)}
       conflicts={conflicts}
+      showRealNames={showRealNames}
+      companyName={companyName}
     />
   );
 }
