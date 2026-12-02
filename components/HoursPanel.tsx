@@ -236,7 +236,7 @@ export function HoursPanel({
               <button
                 key={h}
                 type="button"
-                className={"quick-hour-tile" + (justAddedHours === h ? " active" : "")}
+                className={"quick-hour-tile primary" + (justAddedHours === h ? " active" : "")}
                 onClick={() => quickAdd(h)}
               >
                 {justAddedHours === h && (

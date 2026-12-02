@@ -1767,6 +1767,19 @@ a:has(> .brandmark) {
   border-color: var(--brand);
   color: #fff;
 }
+/* De 4/6/8-uur-knoppen zijn altijd duidelijk tikbaar i.p.v. pas blauw
+   na een tik — zelfde effen merkkleur als de losse-pagina-knopjes
+   (.chip-btn), bewust geen verloop (dat oogt in donkere modus vervaagd
+   omdat --brand-dim daar juist lichter is voor hover-opheldering
+   elders). */
+.quick-hour-tile.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.quick-hour-tile.primary .quick-hour-tile-label {
+  color: rgba(255, 255, 255, 0.85);
+}
 .quick-hour-tile-check {
   position: absolute;
   top: 6px;
