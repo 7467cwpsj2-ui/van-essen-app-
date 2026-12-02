@@ -110,7 +110,9 @@ export function UrenPicker({
         detailHref={`${targetHref}&open=1`}
         icon={<ProjectThumb id={p.id} name={p.name} coverPhotoUrl={p.coverPhotoUrl} planningColor={p.planningColor} />}
         title={p.name}
-        sub={`${STATUS_LABEL[p.status] ?? p.status}${p.clientName ? ` · ${p.clientName}` : ""}`}
+        badge={STATUS_LABEL[p.status] ?? p.status}
+        badgeClass={p.status === "gepland" ? "status-gepland" : p.status === "afgerond" ? "status-afgerond" : undefined}
+        sub={p.clientName}
         quickAdd={canQuickAdd && withQuickAdd ? { rowKey: `p:${p.id}`, onAdd: (h) => quickAdd({ projectId: p.id }, `p:${p.id}`, h) } : undefined}
         justAdded={justAdded}
         pending={pending}
@@ -129,7 +131,8 @@ export function UrenPicker({
         detailHref={`${targetHref}&open=1`}
         icon={<Hammer size={14} />}
         title={j.title}
-        sub={`Losse klus · ${j.start_date === j.end_date ? j.start_date : `${j.start_date} – ${j.end_date}`}`}
+        badge="Losse klus"
+        sub={j.start_date === j.end_date ? j.start_date : `${j.start_date} – ${j.end_date}`}
         quickAdd={canQuickAdd && withQuickAdd ? { rowKey: `j:${j.id}`, onAdd: (h) => quickAdd({ quickJobId: j.id }, `j:${j.id}`, h) } : undefined}
         justAdded={justAdded}
         pending={pending}
@@ -206,6 +209,8 @@ function UrenRow({
   detailHref,
   icon,
   title,
+  badge,
+  badgeClass,
   sub,
   quickAdd,
   justAdded,
@@ -216,7 +221,9 @@ function UrenRow({
   detailHref: string;
   icon: React.ReactNode;
   title: string;
-  sub: string;
+  badge?: string;
+  badgeClass?: string;
+  sub?: string | null;
   quickAdd?: { rowKey: string; onAdd: (hours: number) => void };
   justAdded: string | null;
   pending: boolean;
@@ -227,7 +234,10 @@ function UrenRow({
         <div className="dash-panel-row-icon">{icon}</div>
         <div className="dash-panel-row-body">
           <div className="dash-panel-row-title">{title}</div>
-          <div className="dash-panel-row-sub">{sub}</div>
+          <div className="dash-panel-row-sub">
+            {badge && <span className={"uren-row-badge" + (badgeClass ? ` ${badgeClass}` : "")}>{badge}</span>}
+            {sub && <span className="uren-row-sub-text">{sub}</span>}
+          </div>
         </div>
         {active && (
           <span className="uren-row-close">

@@ -3794,11 +3794,17 @@ a.dash-panel-row:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background: var(--panel);
   color: var(--text-faint);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.uren-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
 .uren-search input {
   border: none !important;
@@ -3809,12 +3815,36 @@ a.dash-panel-row:hover {
 .uren-search input:focus {
   box-shadow: none !important;
 }
+.uren-picker .dash-panel-list {
+  gap: 10px;
+}
 .uren-row {
-  border-radius: 10px;
-  padding: 2px 6px 6px;
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s var(--ease-premium), box-shadow 0.25s var(--ease-premium), border-color 0.25s var(--ease-premium);
+}
+.uren-row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-elevated);
+  border-color: var(--border-strong);
 }
 .uren-row.active {
-  background: var(--brand-soft);
+  background: linear-gradient(180deg, var(--brand-soft), var(--panel) 70%);
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+}
+.uren-row.active::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--brand);
 }
 .uren-row.active .dash-panel-row-title {
   color: var(--brand-dim);
@@ -3823,9 +3853,54 @@ a.dash-panel-row:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 0;
+  padding: 2px 0 8px;
   text-decoration: none;
   color: inherit;
+}
+.uren-row .dash-panel-row-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+}
+.uren-row .dash-panel-row-icon .thumb-fallback span {
+  font-size: 13px;
+}
+.uren-row .dash-panel-row-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.uren-row .dash-panel-row-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: normal;
+}
+.uren-row-sub-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.uren-row-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dim);
+}
+.uren-row-badge.status-gepland {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+.uren-row-badge.status-afgerond {
+  background: var(--panel-2);
+  color: var(--text-faint);
 }
 .uren-row-close {
   flex-shrink: 0;
@@ -3835,9 +3910,9 @@ a.dash-panel-row:hover {
 .uren-row-quick {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding-left: 36px;
+  padding-left: 46px;
 }
 .uren-row-quick-label {
   font-size: 10.5px;
@@ -3853,25 +3928,30 @@ a.dash-panel-row:hover {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--success);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--success) 15%, transparent);
 }
 .chip-btn {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 700;
-  padding: 5px 12px;
+  font-weight: 800;
+  padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--panel-2);
-  color: var(--text);
+  border: 1px solid transparent;
+  background: var(--brand-soft);
+  color: var(--brand-dim);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s var(--ease-premium);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 14%, transparent);
+  transition: background-color 0.15s ease, transform 0.15s var(--ease-premium), box-shadow 0.15s ease;
 }
 .chip-btn:hover:not(:disabled) {
-  background: var(--border);
-  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--brand) 26%, var(--brand-soft));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--brand) 40%, transparent);
 }
 .chip-btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.94);
 }
 .chip-btn:disabled {
   opacity: 0.5;
@@ -3880,11 +3960,20 @@ a.dash-panel-row:hover {
 .chip-btn.ghost {
   background: transparent;
   border-style: dashed;
+  border-color: var(--border);
   color: var(--text-dim);
+  box-shadow: none;
 }
 .chip-btn.ghost:hover:not(:disabled) {
   background: var(--panel-2);
   color: var(--text);
+  transform: none;
+  box-shadow: none;
+}
+.uren-picker .project-group-header {
+  background: var(--panel-2);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
 }
 .uren-row-quick-input {
   width: 64px;
