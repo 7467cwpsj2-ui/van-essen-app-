@@ -55,6 +55,7 @@ export default async function DashboardPage({
       : 0;
 
   const hasOverdueTasks = extras.todayTasks.some((t) => t.overdue);
+  const overdueTaskCount = extras.todayTasks.filter((t) => t.overdue).length;
 
   const counts = {
     gepland: projects.filter((p) => p.status === "gepland").length,
@@ -84,72 +85,96 @@ export default async function DashboardPage({
       </h1>
       <div className="dash-greeting-date">{todayLong}</div>
 
-      <div className="dash-cards">
-        <a href="/dashboard?status=lopend#alle-projecten" className="dash-card">
-          <div className="dash-card-icon">
-            <Building2 size={16} />
+      {/* Vandaag-banner: de belangrijkste actie van de dag krijgt een
+          eigen, grotere plek bovenaan i.p.v. tussen de rest van de
+          cijferkaarten te verdwijnen. */}
+      <Link href="/te-doen" className={"dash-hero" + (extras.todayTasks.length === 0 ? " calm" : "")}>
+        <div className={"dash-hero-icon"}>{extras.todayTasks.length === 0 ? <CheckCircle2 size={20} /> : <Clock size={20} />}</div>
+        <div>
+          <div className="dash-hero-value">
+            {extras.todayTasks.length === 0 ? "Niets te doen vandaag" : `${extras.todayTasks.length} taken vandaag`}
           </div>
-          <div className="dash-card-value">{counts.lopend}</div>
-          <div className="dash-card-title">Lopende projecten</div>
-        </a>
-        <Link href="/te-doen" className={"dash-card" + (hasOverdueTasks ? " accent" : "")}>
-          <div className={"dash-card-icon" + (hasOverdueTasks ? " warning" : "")}>
-            <Clock size={16} />
-          </div>
-          <div className="dash-card-value">{extras.todayTasks.length}</div>
-          <div className="dash-card-title">Te doen{hasOverdueTasks ? " — ook achterstallig" : " vandaag"}</div>
-        </Link>
-        {myHoursToday !== null && (
-          <Link href="/uren" className={"dash-card" + (myHoursToday === 0 ? " accent" : "")}>
-            <div className={"dash-card-icon" + (myHoursToday === 0 ? " warning" : "")}>
-              <Clock size={16} />
+          {hasOverdueTasks && (
+            <div className="dash-hero-sub">
+              {overdueTaskCount} {overdueTaskCount === 1 ? "daarvan is" : "daarvan zijn"} achterstallig
             </div>
-            <div className="dash-card-value">{myHoursToday}</div>
-            <div className="dash-card-title">Mijn uren vandaag{myHoursToday === 0 ? " — nog invullen" : ""}</div>
+          )}
+        </div>
+      </Link>
+
+      <div className="dash-section-label">Overzicht</div>
+      <div className="dash-stat-grid">
+        <a href="/dashboard?status=lopend#alle-projecten" className="dash-stat-card">
+          <div className="dash-stat-card-icon">
+            <Building2 size={15} />
+          </div>
+          <div className="dash-stat-card-body">
+            <div className="dash-stat-value">{counts.lopend}</div>
+            <div className="dash-stat-title">Lopende projecten</div>
+          </div>
+        </a>
+        {myHoursToday !== null && (
+          <Link href="/uren" className={"dash-stat-card" + (myHoursToday === 0 ? " accent" : "")}>
+            <div className={"dash-stat-card-icon" + (myHoursToday === 0 ? " warning" : "")}>
+              <Clock size={15} />
+            </div>
+            <div className="dash-stat-card-body">
+              <div className="dash-stat-value">{myHoursToday}</div>
+              <div className="dash-stat-title">Mijn uren vandaag{myHoursToday === 0 ? " — nog invullen" : ""}</div>
+            </div>
           </Link>
         )}
         {current.profile.role !== "klant" && (
-          <Link href="/klussen" className="dash-card">
-            <div className="dash-card-icon">
-              <Wrench size={16} />
+          <Link href="/klussen" className="dash-stat-card">
+            <div className="dash-stat-card-icon">
+              <Wrench size={15} />
             </div>
-            <div className="dash-card-value">{openQuickJobCount}</div>
-            <div className="dash-card-title">Losse klussen open</div>
+            <div className="dash-stat-card-body">
+              <div className="dash-stat-value">{openQuickJobCount}</div>
+              <div className="dash-stat-title">Losse klussen open</div>
+            </div>
           </Link>
         )}
         {current.profile.role === "eigenaar" && (
-          <Link href="/offertes" className={"dash-card" + (leadsSummary.overdueCount > 0 ? " accent" : "")}>
-            <div className={"dash-card-icon" + (leadsSummary.overdueCount > 0 ? " warning" : "")}>
-              <ClipboardList size={16} />
+          <Link href="/offertes" className={"dash-stat-card" + (leadsSummary.overdueCount > 0 ? " accent" : "")}>
+            <div className={"dash-stat-card-icon" + (leadsSummary.overdueCount > 0 ? " warning" : "")}>
+              <ClipboardList size={15} />
             </div>
-            <div className="dash-card-value">{leadsSummary.overdueCount}</div>
-            <div className="dash-card-title">
-              Offertes te laat{leadsSummary.openCount > leadsSummary.overdueCount ? ` · ${leadsSummary.openCount} open` : ""}
+            <div className="dash-stat-card-body">
+              <div className="dash-stat-value">{leadsSummary.overdueCount}</div>
+              <div className="dash-stat-title">
+                Offertes te laat{leadsSummary.openCount > leadsSummary.overdueCount ? ` · ${leadsSummary.openCount} open` : ""}
+              </div>
             </div>
           </Link>
         )}
         {current.profile.role !== "klant" && canSeeModule(current, "meerwerk") && (
-          <Link href="/meerwerk" className={"dash-card" + (extras.openMeerwerk.count > 0 ? " accent" : "")}>
-            <div className={"dash-card-icon" + (extras.openMeerwerk.count > 0 ? " warning" : "")}>
-              <TrendingUp size={16} />
+          <Link href="/meerwerk" className={"dash-stat-card" + (extras.openMeerwerk.count > 0 ? " accent" : "")}>
+            <div className={"dash-stat-card-icon" + (extras.openMeerwerk.count > 0 ? " warning" : "")}>
+              <TrendingUp size={15} />
             </div>
-            <div className="dash-card-value">{extras.openMeerwerk.count}</div>
-            <div className="dash-card-title">
-              Meerwerk openstaand{extras.openMeerwerk.amount > 0 ? ` · ${fmtEuro(extras.openMeerwerk.amount)}` : ""}
+            <div className="dash-stat-card-body">
+              <div className="dash-stat-value">{extras.openMeerwerk.count}</div>
+              <div className="dash-stat-title">
+                Meerwerk openstaand{extras.openMeerwerk.amount > 0 ? ` · ${fmtEuro(extras.openMeerwerk.amount)}` : ""}
+              </div>
             </div>
           </Link>
         )}
         {canSeeModule(current, "opleverpunten") && (
-          <Link href="/opleverpunten" className="dash-card">
-            <div className="dash-card-icon">
-              <CheckCircle2 size={16} />
+          <Link href="/opleverpunten" className="dash-stat-card">
+            <div className="dash-stat-card-icon">
+              <CheckCircle2 size={15} />
             </div>
-            <div className="dash-card-value">{extras.openCompletionPoints}</div>
-            <div className="dash-card-title">Opleverpunten open</div>
+            <div className="dash-stat-card-body">
+              <div className="dash-stat-value">{extras.openCompletionPoints}</div>
+              <div className="dash-stat-title">Opleverpunten open</div>
+            </div>
           </Link>
         )}
       </div>
 
+      <div className="dash-section-label">Projecten &amp; activiteit</div>
       <div className="dash-panels">
         {current.profile.role === "eigenaar" && (
           <div className="dash-panel">
