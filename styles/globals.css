@@ -1,13 +1,13 @@
 :root {
   /* Van Essen huisstijl */
-  --bg: #f5f7fa;
+  --bg: #f4f6f8;
   --panel: #ffffff;
-  --panel-2: #f0f2f5;
+  --panel-2: #eef1f3;
   --border: rgba(17, 17, 17, 0.07);
   --border-strong: rgba(17, 17, 17, 0.14);
-  --brand: #33a8e8;
-  --brand-dim: #1c86c4;
-  --brand-soft: #eaf6fd;
+  --brand: #299fe8;
+  --brand-dim: #127dc4;
+  --brand-soft: #e9f5fd;
   --success: #1fa971;
   --danger: #d64b3f;
   --warning: var(--danger);
@@ -74,14 +74,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1216;
-    --panel: #171b21;
-    --panel-2: #1e232b;
+    --bg: #111820;
+    --panel: #1a232d;
+    --panel-2: #212b37;
     --border: rgba(255, 255, 255, 0.08);
     --border-strong: rgba(255, 255, 255, 0.16);
-    --brand: #33a8e8;
-    --brand-dim: #6cc4ef;
-    --brand-soft: rgba(51, 168, 232, 0.16);
+    --brand: #299fe8;
+    --brand-dim: #62bbef;
+    --brand-soft: rgba(41, 159, 232, 0.16);
     --success: #34c98d;
     --danger: #ef6b5e;
     --attention: #f0b429;
@@ -93,14 +93,14 @@
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1216;
-  --panel: #171b21;
-  --panel-2: #1e232b;
+  --bg: #111820;
+  --panel: #1a232d;
+  --panel-2: #212b37;
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --brand: #33a8e8;
-  --brand-dim: #6cc4ef;
-  --brand-soft: rgba(51, 168, 232, 0.16);
+  --brand: #299fe8;
+  --brand-dim: #62bbef;
+  --brand-soft: rgba(41, 159, 232, 0.16);
   --success: #34c98d;
   --danger: #ef6b5e;
   --attention: #f0b429;
