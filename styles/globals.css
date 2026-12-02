@@ -2623,12 +2623,15 @@ a.link-btn:hover {
 .gantt-head.month-start {
   border-left: 2px solid var(--text-faint);
 }
+/* Rustige tint i.p.v. een volle rode kolom — "vandaag" is een
+   referentiepunt, geen waarschuwing, dus hoeft niet te schreeuwen. */
 .gantt-head.today {
-  background: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, var(--panel-2));
 }
 .gantt-head.today .gantt-head-day,
 .gantt-head.today .gantt-head-wd {
-  color: #fff;
+  color: var(--danger);
+  font-weight: 700;
 }
 .gantt-today-line {
   position: absolute;
@@ -2751,6 +2754,9 @@ a.link-btn:hover {
 }
 .gantt-daycell.filled {
   background: var(--brand);
+  /* Subtiele glans i.p.v. een platte kleurvlek — blijft werken boven op
+     de inline achtergrondkleur die per fase/klus wordt meegegeven. */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -6px 10px -6px rgba(0, 0, 0, 0.18);
 }
 .gantt-daycell.clickable {
   cursor: pointer;
