@@ -4178,18 +4178,43 @@ a.dash-panel-row:hover {
 .chat-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   max-height: 480px;
   overflow-y: auto;
 }
+/* Datumscheiding tussen dagen — zelfde idee als WhatsApp, zodat je niet
+   bij elk los bericht de volledige datum hoeft te lezen. */
+.chat-date-divider {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 10px;
+}
+.chat-date-divider:first-child {
+  margin-top: 0;
+}
+.chat-date-divider span {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  background: var(--panel-2);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
 /* Berichtenrij: avatar (initialen) links voor anderen, geen avatar en
    rechts uitgelijnd voor je eigen berichten — zelfde opbouw als de
-   meeste moderne chat-apps i.p.v. alleen een gekleurd kaartje. */
+   meeste moderne chat-apps i.p.v. alleen een gekleurd kaartje. Opvolgende
+   berichten van dezelfde persoon kort na elkaar worden gegroepeerd (geen
+   herhaalde avatar/naam, kleinere tussenruimte). */
 .chat-row {
   display: flex;
   align-items: flex-start;
   gap: 8px;
   max-width: 85%;
+  margin-bottom: 10px;
+}
+.chat-row.grouped {
+  margin-bottom: 3px;
 }
 .chat-row.mine {
   margin-left: auto;
@@ -4208,6 +4233,10 @@ a.dash-panel-row:hover {
   font-size: 11px;
   font-weight: 700;
 }
+.chat-avatar-spacer {
+  width: 28px;
+  flex-shrink: 0;
+}
 .chat-row-body {
   min-width: 0;
 }
@@ -4217,9 +4246,9 @@ a.dash-panel-row:hover {
   padding: 9px 12px;
 }
 .chat-row.mine .chat-msg {
-  background: linear-gradient(135deg, var(--brand), var(--brand-dim));
-  border-radius: 16px 16px 4px 16px;
+  background: var(--brand);
   color: #ffffff;
+  border-radius: 16px 16px 4px 16px;
 }
 .chat-author {
   font-size: 11px;
@@ -4234,6 +4263,12 @@ a.dash-panel-row:hover {
 }
 .chat-row.mine .chat-date {
   text-align: right;
+}
+.chat-sent-check {
+  display: inline-flex;
+  margin-left: 4px;
+  vertical-align: -1px;
+  opacity: 0.8;
 }
 .chat-text {
   font-size: 13px;
@@ -4283,6 +4318,11 @@ a.dash-panel-row:hover {
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 6px 6px 6px 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.chat-input-pill:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
 .chat-input-pill textarea {
   background: transparent;

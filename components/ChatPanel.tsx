@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { FileText, Lock, Paperclip, Send } from "lucide-react";
+import { Check, FileText, Lock, Paperclip, Send } from "lucide-react";
 import { useRealtimeRefresh } from "@/lib/useRealtimeRefresh";
 import { FileCaptureButtons } from "@/components/FileCaptureButtons";
 import { FilePreview } from "@/components/FilePreview";
@@ -9,7 +9,25 @@ import { Lightbox } from "@/components/Lightbox";
 import { processUploadedFile } from "@/lib/fileProcessing";
 import { createClient } from "@/lib/supabase/client";
 import { uploadWithRetry } from "@/lib/uploadWithRetry";
-import { initialsForProject } from "@/lib/projectColor";
+import { colorForKey, initialsForProject } from "@/lib/projectColor";
+
+// Opvolgende berichten van dezelfde persoon binnen 5 minuten worden
+// gegroepeerd (geen herhaalde avatar/naam) — net als WhatsApp e.d.
+const GROUP_GAP_MS = 5 * 60 * 1000;
+
+function chatDayLabel(d: Date): string {
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+  if (sameDay(d, today)) return "Vandaag";
+  if (sameDay(d, yesterday)) return "Gisteren";
+  return d.toLocaleDateString("nl-NL", {
+    day: "numeric",
+    month: "long",
+    year: d.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+  });
+}
 
 export interface ChatItem {
   id: string;
@@ -113,28 +131,61 @@ export function ChatPanel({
       )}
       {messages.length === 0 && <div className="empty-hint">Nog geen berichten.</div>}
       <div className="chat-list" ref={chatListRef}>
-        {messages.map((m) => {
+        {messages.map((m, i) => {
           const mine = m.author_id === currentUserId;
+          const d = new Date(m.created_at);
+          const prev = messages[i - 1];
+          const next = messages[i + 1];
+          const prevD = prev ? new Date(prev.created_at) : null;
+          const nextD = next ? new Date(next.created_at) : null;
+          const sameDayAsPrev = prevD ? d.toDateString() === prevD.toDateString() : false;
+          const sameDayAsNext = nextD ? d.toDateString() === nextD.toDateString() : false;
+          const groupedWithPrev =
+            sameDayAsPrev && prev.author_id === m.author_id && d.getTime() - prevD!.getTime() < GROUP_GAP_MS;
+          const groupedWithNext =
+            sameDayAsNext && next.author_id === m.author_id && nextD!.getTime() - d.getTime() < GROUP_GAP_MS;
+          const showMeta = !groupedWithPrev;
+          const avatarColor = colorForKey(m.author_id || m.author_name || "?");
           return (
-            <div key={m.id} className={"chat-row" + (mine ? " mine" : "")}>
-              {!mine && <div className="chat-avatar">{initialsForProject(m.author_name || "?")}</div>}
-              <div className="chat-row-body">
-                {!mine && <div className="chat-author">{m.author_name || "—"}</div>}
-                <div className="chat-msg">
-                  {m.fileUrl &&
-                    (m.fileType === "pdf" ? (
-                      <a href={m.fileUrl} target="_blank" rel="noreferrer" className="chat-attachment-link">
-                        <FileText size={13} /> Bestand openen
-                      </a>
-                    ) : (
-                      <button type="button" className="thumb-btn" onClick={() => setPreview(m.fileUrl ?? null)}>
-                        <img src={m.fileUrl} alt="" className="chat-attachment-thumb" />
-                      </button>
-                    ))}
-                  {m.text && <div className="chat-text">{m.text}</div>}
+            <div key={m.id}>
+              {!sameDayAsPrev && (
+                <div className="chat-date-divider">
+                  <span>{chatDayLabel(d)}</span>
                 </div>
-                <div className="mono chat-date">
-                  {new Date(m.created_at).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+              )}
+              <div className={"chat-row" + (mine ? " mine" : "") + (showMeta ? "" : " grouped")}>
+                {!mine && (showMeta ? (
+                  <div className="chat-avatar" style={{ background: `${avatarColor}22`, color: avatarColor }}>
+                    {initialsForProject(m.author_name || "?")}
+                  </div>
+                ) : (
+                  <div className="chat-avatar-spacer" />
+                ))}
+                <div className="chat-row-body">
+                  {!mine && showMeta && <div className="chat-author">{m.author_name || "—"}</div>}
+                  <div className="chat-msg">
+                    {m.fileUrl &&
+                      (m.fileType === "pdf" ? (
+                        <a href={m.fileUrl} target="_blank" rel="noreferrer" className="chat-attachment-link">
+                          <FileText size={13} /> Bestand openen
+                        </a>
+                      ) : (
+                        <button type="button" className="thumb-btn" onClick={() => setPreview(m.fileUrl ?? null)}>
+                          <img src={m.fileUrl} alt="" className="chat-attachment-thumb" />
+                        </button>
+                      ))}
+                    {m.text && <div className="chat-text">{m.text}</div>}
+                  </div>
+                  {!groupedWithNext && (
+                    <div className="mono chat-date">
+                      {d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}
+                      {mine && (
+                        <span className="chat-sent-check">
+                          <Check size={12} />
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
