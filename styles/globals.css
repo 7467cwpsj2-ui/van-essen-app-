@@ -1631,6 +1631,24 @@ a:has(> .brandmark) {
 .notif-group:first-child .notif-group-label {
   margin-top: 2px;
 }
+.notif-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--panel-2);
+  color: var(--text-faint);
+}
+.notif-icon.unread {
+  background: var(--brand-soft);
+  color: var(--brand-dim);
+}
+.task-list.cards .task-row.unread {
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
+}
 /* Zelfde signaal als de dashboardtegels/meerwerkregels: te laat = een
    gekleurde balk aan de linkerkant, niet alleen een rood datumlabel dat
    je makkelijk mist tussen de rest van de tekst. */

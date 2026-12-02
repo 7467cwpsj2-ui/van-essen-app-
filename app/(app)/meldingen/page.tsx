@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { markAllNotificationsRead } from "@/lib/actions/notifications";
@@ -54,14 +55,19 @@ export default async function MeldingenPage() {
           .map((g) => (
             <div key={g.label} className="notif-group">
               <div className="notif-group-label">{g.label}</div>
-              <div className="task-list">
+              <div className="task-list cards">
                 {g.items.map((n) => {
                   const row = (
-                    <div className="task-body">
-                      <div className="task-title">{n.title}</div>
-                      {n.body && <div className="task-meta">{n.body}</div>}
-                      <div className="task-meta mono">{timeAgo(n.created_at)}</div>
-                    </div>
+                    <>
+                      <div className={"notif-icon" + (n.read ? "" : " unread")}>
+                        <Bell size={14} />
+                      </div>
+                      <div className="task-body">
+                        <div className="task-title">{n.title}</div>
+                        {n.body && <div className="task-meta">{n.body}</div>}
+                        <div className="task-meta mono">{timeAgo(n.created_at)}</div>
+                      </div>
+                    </>
                   );
                   const rowClass = "task-row" + (n.read ? "" : " unread");
                   return n.url ? (
