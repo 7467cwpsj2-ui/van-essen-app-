@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Check, ChevronDown, Download, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, Download, FileText, Pencil, Plus, Trash2, X } from "lucide-react";
 import { createHourEntry, createWeekHourEntries, deleteHourEntry, updateHourEntry, type HoursTarget } from "@/lib/actions/hours";
 import { mondayOfWeek, weekdaysOfWeek } from "@/lib/workingDays";
 import type { HourEntry, Role } from "@/types/database";
@@ -66,16 +66,16 @@ export function HoursPanel({
   const currentWeekMonday = mondayOfWeek(todayIso);
   const [mode, setMode] = useState<"dag" | "week">("dag");
   const [form, setForm] = useState({ teamMemberId: currentTeamMemberId || "", workDate: todayIso, hours: "", note: "" });
-  const [showDetail, setShowDetail] = useState(!!autoOpenDetail);
+  const [showCustom, setShowCustom] = useState(!!autoOpenDetail);
   const [justAddedHours, setJustAddedHours] = useState<number | null>(null);
 
   // De uren-picker (UrenPicker) kan hierheen linken met ?open=1, bijv.
-  // vanuit de "Anders…"-knop — omdat dit dezelfde paginacomponent kan
+  // vanuit de "Anders…"-tegel — omdat dit dezelfde paginacomponent kan
   // blijven (alleen de zoekparameter wijzigt), volstaat de useState-
   // initiële waarde hierboven niet altijd; dit vangt ook die her-render
   // op zonder volledige remount.
   useEffect(() => {
-    if (autoOpenDetail) setShowDetail(true);
+    if (autoOpenDetail) setShowCustom(true);
   }, [autoOpenDetail]);
   const [openWeeks, setOpenWeeks] = useState<Record<string, boolean>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -89,23 +89,25 @@ export function HoursPanel({
   };
 
   // Gebruikt bewust form.workDate (staat standaard op vandaag) i.p.v.
-  // altijd todayIso — anders zou deze knop stilzwijgend op "vandaag"
-  // blijven loggen zelfs nadat iemand hieronder al een andere datum had
-  // ingevuld, wat verwarrend bleek. Nu volgt de knop gewoon de datum die
-  // op dat moment ingevuld staat, en de knoptekst laat dat ook zien.
+  // altijd todayIso — anders zou dit stilzwijgend op "vandaag" blijven
+  // loggen zelfs nadat iemand hieronder al een andere datum had
+  // ingevuld, wat verwarrend bleek. Eén tik op een tegel is meteen
+  // geregistreerd (geen aparte bevestigingsstap) — de opmerking erbij
+  // gaat gewoon mee als die al was ingevuld.
   const quickAdd = (hours: number) => {
     if (role === "eigenaar" && !form.teamMemberId) {
       alert("Kies hieronder eerst een teamlid.");
       return;
     }
     startTransition(() => {
-      createHourEntry(target, { teamMemberId: form.teamMemberId, workDate: form.workDate, hours, note: null })
+      createHourEntry(target, { teamMemberId: form.teamMemberId, workDate: form.workDate, hours, note: form.note || null })
         .then(() => {
           setJustAddedHours(hours);
           setTimeout(() => setJustAddedHours((v) => (v === hours ? null : v)), 2000);
         })
         .catch((err) => alert(err instanceof Error ? err.message : "Toevoegen mislukt."));
     });
+    setForm((f) => ({ ...f, note: "" }));
   };
 
   const add = () => {
@@ -128,7 +130,21 @@ export function HoursPanel({
       }
     });
     setForm({ teamMemberId: currentTeamMemberId || form.teamMemberId, workDate: todayIso, hours: "", note: "" });
+    setShowCustom(false);
   };
+
+  // "Deze week" — alleen de uren van de ingelogde persoon zelf, op dít
+  // project/deze klus (dezelfde afbakening als de rest van deze
+  // pagina) — geen beweringen doen over uren die hier niet in beeld
+  // zijn (andere projecten/klussen van deze week).
+  const weekDates = weekdaysOfWeek(todayIso);
+  const myWeekEntries = currentTeamMemberId ? entries.filter((e) => e.team_member_id === currentTeamMemberId) : [];
+  const hoursByDate = new Map(weekDates.map((d) => [d, 0]));
+  myWeekEntries.forEach((e) => {
+    if (hoursByDate.has(e.work_date)) hoursByDate.set(e.work_date, (hoursByDate.get(e.work_date) ?? 0) + Number(e.hours));
+  });
+  const weekTotal = Array.from(hoursByDate.values()).reduce((a, b) => a + b, 0);
+  const WEEKDAY_LETTERS = ["Ma", "Di", "Wo", "Do", "Vr"];
 
   const remove = (id: string) => {
     startTransition(() => {
@@ -197,7 +213,7 @@ export function HoursPanel({
       {!isLocked && (
         <div className="add-form">
           <div className="add-form-title">
-            {form.workDate === todayIso ? "Snel vandaag toevoegen" : `Snel toevoegen — ${fmtDay(form.workDate)}`}
+            {form.workDate === todayIso ? "Vandaag" : fmtDay(form.workDate)}
           </div>
           {role === "eigenaar" && (
             <select value={form.teamMemberId} onChange={(e) => setForm({ ...form, teamMemberId: e.target.value })}>
@@ -211,8 +227,8 @@ export function HoursPanel({
           )}
           {form.workDate !== todayIso && (
             <div className="hint-bar small">
-              Let op: deze knoppen zetten uren op <b>{fmtDay(form.workDate)}</b>, niet vandaag — dat is de datum die hieronder is
-              ingevuld. Wil je toch vandaag? Zet de datum hieronder terug op vandaag.
+              Let op: dit zet uren op <b>{fmtDay(form.workDate)}</b>, niet vandaag — dat is de datum die hieronder is ingevuld. Wil
+              je toch vandaag? Zet de datum hieronder terug op vandaag.
             </div>
           )}
           <div className="quick-hours-grid">
@@ -232,18 +248,19 @@ export function HoursPanel({
                 <span className="quick-hour-tile-label">uur</span>
               </button>
             ))}
-            <button type="button" className="quick-hour-tile" onClick={() => setShowDetail(true)}>
+            <button
+              type="button"
+              className={"quick-hour-tile" + (showCustom ? " active" : "")}
+              onClick={() => setShowCustom((v) => !v)}
+            >
               <span className="quick-hour-tile-value">···</span>
               <span className="quick-hour-tile-label">anders</span>
             </button>
           </div>
 
-          {showDetail && (
+          {showCustom && (
             <>
-              <div className="add-form-title" style={{ marginTop: 18 }}>
-                Andere datum / aantal / opmerking
-              </div>
-              <div className="mode-toggle">
+              <div className="mode-toggle" style={{ marginTop: 10 }}>
                 <button type="button" className={mode === "dag" ? "active" : ""} onClick={() => setMode("dag")}>
                   Per dag
                 </button>
@@ -272,14 +289,6 @@ export function HoursPanel({
                   value={form.hours}
                   onChange={(e) => setForm({ ...form, hours: e.target.value })}
                 />
-                <input
-                  placeholder="Opmerking (optioneel)"
-                  value={form.note}
-                  onChange={(e) => setForm({ ...form, note: e.target.value })}
-                />
-                <button className="btn-primary" onClick={add}>
-                  <Plus size={14} /> Toevoegen
-                </button>
               </div>
               {mode === "week" && form.workDate && (
                 <div className="hint-bar small">
@@ -288,6 +297,47 @@ export function HoursPanel({
                 </div>
               )}
             </>
+          )}
+
+          <div className="uren-field-row">
+            <span className="uren-field-row-icon">
+              <FileText size={14} />
+            </span>
+            <input
+              className="uren-field-row-input"
+              placeholder="Opmerking (optioneel)"
+              value={form.note}
+              onChange={(e) => setForm({ ...form, note: e.target.value })}
+            />
+          </div>
+
+          {showCustom && (
+            <button type="button" className="btn-primary uren-submit-btn" onClick={add} disabled={!Number(form.hours)}>
+              <Plus size={14} /> Uren registreren
+            </button>
+          )}
+
+          {weekTotal > 0 && (
+            <div className="uren-week-summary">
+              <div className="uren-week-summary-head">
+                <span>Deze week</span>
+                <span className="mono">{weekTotal} uur</span>
+              </div>
+              <div className="uren-week-days">
+                {weekDates.map((d, i) => {
+                  const h = hoursByDate.get(d) ?? 0;
+                  return (
+                    <div key={d} className={"uren-week-day" + (d === todayIso ? " today" : "")}>
+                      <span className="uren-week-day-label">{WEEKDAY_LETTERS[i]}</span>
+                      <div className="uren-week-day-bar">
+                        <div className="uren-week-day-bar-fill" style={{ height: `${Math.min(100, (h / 8) * 100)}%` }} />
+                      </div>
+                      <span className="uren-week-day-hours mono">{h ? `${h}u` : "—"}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
       )}

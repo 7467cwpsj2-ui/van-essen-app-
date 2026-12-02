@@ -1735,6 +1735,100 @@ a:has(> .brandmark) {
 .quick-hour-tile.active .quick-hour-tile-label {
   color: rgba(255, 255, 255, 0.85);
 }
+
+/* Opmerking-veld als herkenbare rij (icoon + tekst) i.p.v. een kaal
+   invoerveld tussen de rest. */
+.uren-field-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 12px 4px 4px;
+  margin-top: 10px;
+}
+.uren-field-row-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--radius-xs);
+  background: var(--panel-2);
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.uren-field-row-input {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  padding: 8px 0 !important;
+}
+.uren-field-row-input:focus {
+  box-shadow: none !important;
+}
+.uren-submit-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 12px;
+}
+/* "Deze week" — klein staafdiagram per werkdag, dezelfde afbakening
+   (dit project/deze klus) als de rest van de pagina. */
+.uren-week-summary {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.uren-week-summary-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.uren-week-days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.uren-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+.uren-week-day.today {
+  border-color: var(--border-strong);
+  background: var(--panel-2);
+}
+.uren-week-day-label {
+  font-size: 10.5px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.uren-week-day-bar {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
+  background: var(--panel-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.uren-week-day-bar-fill {
+  width: 100%;
+  background: linear-gradient(0deg, var(--brand-dim), var(--brand));
+  border-radius: 4px;
+}
+.uren-week-day-hours {
+  font-size: 9.5px;
+  color: var(--text-faint);
+}
+
 .hours-week-group {
   margin-bottom: 6px;
 }
