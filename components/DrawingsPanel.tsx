@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Download, FileText, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Download, FileText, Plus, Search, Trash2 } from "lucide-react";
 import { FileCaptureButtons } from "@/components/FileCaptureButtons";
 import { FilePreview } from "@/components/FilePreview";
 import { Lightbox } from "@/components/Lightbox";
@@ -32,6 +32,12 @@ export function DrawingsPanel({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState("");
+
+  const filteredDrawings = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? drawings.filter((d) => d.title.toLowerCase().includes(q)) : drawings;
+  }, [drawings, search]);
 
   const closeAdd = () => {
     setShowAdd(false);
@@ -83,15 +89,23 @@ export function DrawingsPanel({
       <Lightbox src={preview} onClose={() => setPreview(null)} />
       {role !== "eigenaar" && <div className="hint-bar">Wat jij hier toevoegt, deelt de eigenaar pas verder nadat het is bekeken.</div>}
       <button type="button" className="btn-primary" onClick={() => setShowAdd(true)} style={{ alignSelf: "flex-start" }}>
-        <Plus size={14} /> Tekening toevoegen
+        <Plus size={14} /> Document toevoegen
       </button>
-      {drawings.length === 0 && <div className="empty-hint">Nog geen tekeningen.</div>}
-      <div className="drawing-grid">
-        {drawings.map((d) => (
+      {drawings.length === 0 ? (
+        <div className="empty-hint">Nog geen documenten.</div>
+      ) : (
+        <div className="uren-search">
+          <Search size={14} />
+          <input type="text" placeholder="Zoeken in documenten…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      )}
+      {drawings.length > 0 && filteredDrawings.length === 0 && <div className="empty-hint small">Niets gevonden.</div>}
+      <div className="drawing-grid cards">
+        {filteredDrawings.map((d) => (
           <div key={d.id} className={"drawing-card" + (role === "eigenaar" && !d.reviewed ? " needs-review" : "")}>
             {d.file_type === "pdf" ? (
               d.signedUrl ? (
-                <a href={d.signedUrl} target="_blank" rel="noreferrer" className="thumb-btn drawing-pdf-link" title="Tekening openen">
+                <a href={d.signedUrl} target="_blank" rel="noreferrer" className="thumb-btn drawing-pdf-link" title="Document openen">
                   <div className="drawing-icon">
                     <FileText size={20} />
                   </div>
@@ -102,7 +116,7 @@ export function DrawingsPanel({
                 </div>
               )
             ) : d.signedUrl ? (
-              <button type="button" className="thumb-btn" onClick={() => setPreview(d.signedUrl)} title="Tekening bekijken">
+              <button type="button" className="thumb-btn" onClick={() => setPreview(d.signedUrl)} title="Document bekijken">
                 <img src={d.signedUrl} alt="" className="drawing-thumb" />
               </button>
             ) : null}
@@ -137,7 +151,7 @@ export function DrawingsPanel({
                 className="icon-btn danger ghost"
                 title="Verwijderen"
                 onClick={() => {
-                  if (confirm("Deze tekening verwijderen?")) deleteDrawing(projectId, d.id, d.file_path).catch((e) => alert(e.message));
+                  if (confirm("Dit document verwijderen?")) deleteDrawing(projectId, d.id, d.file_path).catch((e) => alert(e.message));
                 }}
               >
                 <Trash2 size={14} />
@@ -149,7 +163,7 @@ export function DrawingsPanel({
       {showAdd && (
         <div className="sig-overlay" onClick={() => !busy && closeAdd()}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "85vh", overflowY: "auto" }}>
-            <div className="modal-title">Tekening toevoegen</div>
+            <div className="modal-title">Document toevoegen</div>
             <FileCaptureButtons accept="image/*,application/pdf" onPicked={handlePicked} busy={busy} />
             <FilePreview
               previewUrl={pending?.previewUrl ?? null}

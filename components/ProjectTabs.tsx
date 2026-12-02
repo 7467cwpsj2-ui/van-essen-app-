@@ -28,7 +28,7 @@ import type { ModuleKey } from "@/types/database";
 const TAB_META: Record<ModuleKey, { icon: React.ReactNode; label: string }> = {
   planning: { icon: <ClipboardList size={18} />, label: "Te doen" },
   bouwplanning: { icon: <CalendarRange size={18} />, label: "Bouwplanning" },
-  tekeningen: { icon: <ImageIcon size={18} />, label: "Tekeningen" },
+  tekeningen: { icon: <ImageIcon size={18} />, label: "Documenten" },
   fotos: { icon: <Camera size={18} />, label: "Foto's" },
   meerwerk: { icon: <Euro size={18} />, label: "Meer-/minderwerk" },
   chat: { icon: <MessageCircle size={18} />, label: "Chat" },

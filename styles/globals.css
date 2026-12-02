@@ -2234,6 +2234,42 @@ a.link-btn:hover {
   color: var(--brand);
   margin-top: 2px;
 }
+/* Kaart-variant: elk document een losse kaart i.p.v. een doorlopende
+   lijst — alleen voor de Documenten-pagina, het opleverdossier (dat
+   .drawing-grid/.drawing-card ook hergebruikt) behoudt zijn eigen,
+   eenvoudigere lijststijl. */
+.drawing-grid.cards {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  gap: 10px;
+}
+.drawing-grid.cards .drawing-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px;
+}
+.drawing-grid.cards .drawing-card:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+.drawing-grid.cards .drawing-card.needs-review {
+  border-color: color-mix(in srgb, var(--attention) 40%, var(--border));
+}
+.drawing-grid.cards .drawing-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  background: var(--brand-soft);
+  color: var(--brand-dim);
+}
 .drawing-thumb {
   width: 44px;
   height: 44px;
