@@ -327,12 +327,12 @@ export function ExtraWorkPanel({
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <div className="work-filter-chips">
+          <div className="filter-chips">
             {(Object.keys(FILTER_LABEL) as WorkFilter[]).map((key) => (
               <button
                 key={key}
                 type="button"
-                className={"work-filter-chip" + (filter === key ? " active " + key : "")}
+                className={"filter-chip" + (filter === key ? " active " + key : "")}
                 onClick={() => setFilter(key)}
               >
                 {FILTER_LABEL[key]} <span className="count">{filterCounts[key]}</span>

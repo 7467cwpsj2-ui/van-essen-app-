@@ -1560,6 +1560,30 @@ a:has(> .brandmark) {
   overflow: hidden;
   box-shadow: var(--shadow-card);
 }
+/* Kaart-variant: elke taak een losse kaart i.p.v. een doorlopende lijst
+   — alleen voor Taken, de basisklasse blijft ongemoeid voor meldingen,
+   het uren-overzicht en elders waar .task-list/.task-row ook wordt
+   hergebruikt. */
+.task-list.cards {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  gap: 8px;
+}
+.task-list.cards .task-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+.task-list.cards .task-row:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+.task-list.cards .task-row.overdue {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+}
 .task-row {
   display: flex;
   align-items: center;
@@ -2678,13 +2702,16 @@ a.link-btn:hover {
   color: var(--text-faint);
 }
 
-.work-filter-chips {
+/* Generieke zoek-filterchips-rij — eerst gebouwd voor meer-/minderwerk,
+   hergebruikt overal waar een lijst op status gefilterd kan worden
+   (taken, ...) i.p.v. per pagina een eigen bijna-identieke variant. */
+.filter-chips {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
   margin: 10px 0 4px;
 }
-.work-filter-chip {
+.filter-chip {
   font-size: 11.5px;
   font-weight: 600;
   padding: 6px 12px;
@@ -2697,25 +2724,25 @@ a.link-btn:hover {
   gap: 6px;
   cursor: pointer;
 }
-.work-filter-chip .count {
+.filter-chip .count {
   font-family: var(--font-mono);
   font-size: 10px;
   opacity: 0.75;
 }
-.work-filter-chip.active {
+.filter-chip.active {
   background: var(--brand);
   border-color: var(--brand);
   color: #fff;
 }
-.work-filter-chip.active.akkoord {
+.filter-chip.active.akkoord {
   background: var(--success);
   border-color: var(--success);
 }
-.work-filter-chip.active.afgewezen {
+.filter-chip.active.afgewezen {
   background: var(--danger);
   border-color: var(--danger);
 }
-.work-filter-chip.active.gefactureerd {
+.filter-chip.active.gefactureerd {
   background: var(--text-dim);
   border-color: var(--text-dim);
 }

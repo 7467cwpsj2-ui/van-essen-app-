@@ -38,6 +38,7 @@ export function PlanningPanel({
     dueDate: "",
   });
   const [showAdd, setShowAdd] = useState(false);
+  const [filter, setFilter] = useState<"alle" | "open" | "afgevinkt">("alle");
   const [, startTransition] = useTransition();
 
   const teamMemberName = (id: string) => teamMembers.find((m) => m.id === id)?.name;
@@ -103,6 +104,13 @@ export function PlanningPanel({
     return a.created_at.localeCompare(b.created_at);
   });
 
+  const filterCounts = {
+    alle: tasks.length,
+    open: tasks.filter((t) => !t.done).length,
+    afgevinkt: tasks.filter((t) => t.done).length,
+  };
+  const filtered = sorted.filter((t) => filter === "alle" || (filter === "afgevinkt" ? t.done : !t.done));
+
   return (
     <div className="panel">
       {!hideAddForm && (
@@ -116,9 +124,25 @@ export function PlanningPanel({
           <Plus size={14} /> Actiepunt toevoegen
         </button>
       )}
-      {tasks.length === 0 && <div className="empty-hint">Nog niets te doen.</div>}
-      <div className="task-list">
-        {sorted.map((t) => {
+      {tasks.length === 0 ? (
+        <div className="empty-hint">Nog niets te doen.</div>
+      ) : (
+        <div className="filter-chips">
+          {(["alle", "open", "afgevinkt"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={"filter-chip" + (filter === key ? " active" : "")}
+              onClick={() => setFilter(key)}
+            >
+              {key === "alle" ? "Alles" : key === "open" ? "Open" : "Afgevinkt"} <span className="count">{filterCounts[key]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {tasks.length > 0 && filtered.length === 0 && <div className="empty-hint small">Niets gevonden.</div>}
+      <div className="task-list cards">
+        {filtered.map((t) => {
           const toggleable = canToggle(t);
           return (
             <div
