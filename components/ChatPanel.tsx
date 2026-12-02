@@ -9,6 +9,7 @@ import { Lightbox } from "@/components/Lightbox";
 import { processUploadedFile } from "@/lib/fileProcessing";
 import { createClient } from "@/lib/supabase/client";
 import { uploadWithRetry } from "@/lib/uploadWithRetry";
+import { initialsForProject } from "@/lib/projectColor";
 
 export interface ChatItem {
   id: string;
@@ -112,25 +113,33 @@ export function ChatPanel({
       )}
       {messages.length === 0 && <div className="empty-hint">Nog geen berichten.</div>}
       <div className="chat-list" ref={chatListRef}>
-        {messages.map((m) => (
-          <div key={m.id} className={"chat-msg" + (m.author_id === currentUserId ? " mine" : "")}>
-            <div className="chat-msg-top">
-              <span className="chat-author">{m.author_name || "—"}</span>
-              <span className="mono chat-date">{new Date(m.created_at).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+        {messages.map((m) => {
+          const mine = m.author_id === currentUserId;
+          return (
+            <div key={m.id} className={"chat-row" + (mine ? " mine" : "")}>
+              {!mine && <div className="chat-avatar">{initialsForProject(m.author_name || "?")}</div>}
+              <div className="chat-row-body">
+                {!mine && <div className="chat-author">{m.author_name || "—"}</div>}
+                <div className="chat-msg">
+                  {m.fileUrl &&
+                    (m.fileType === "pdf" ? (
+                      <a href={m.fileUrl} target="_blank" rel="noreferrer" className="chat-attachment-link">
+                        <FileText size={13} /> Bestand openen
+                      </a>
+                    ) : (
+                      <button type="button" className="thumb-btn" onClick={() => setPreview(m.fileUrl ?? null)}>
+                        <img src={m.fileUrl} alt="" className="chat-attachment-thumb" />
+                      </button>
+                    ))}
+                  {m.text && <div className="chat-text">{m.text}</div>}
+                </div>
+                <div className="mono chat-date">
+                  {new Date(m.created_at).toLocaleString("nl-NL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                </div>
+              </div>
             </div>
-            {m.fileUrl &&
-              (m.fileType === "pdf" ? (
-                <a href={m.fileUrl} target="_blank" rel="noreferrer" className="chat-attachment-link">
-                  <FileText size={13} /> Bestand openen
-                </a>
-              ) : (
-                <button type="button" className="thumb-btn" onClick={() => setPreview(m.fileUrl ?? null)}>
-                  <img src={m.fileUrl} alt="" className="chat-attachment-thumb" />
-                </button>
-              ))}
-            {m.text && <div className="chat-text">{m.text}</div>}
-          </div>
-        ))}
+          );
+        })}
       </div>
       {allowAttachments && pending && (
         <FilePreview
@@ -140,7 +149,7 @@ export function ChatPanel({
           onClear={() => setPending(null)}
         />
       )}
-      <div className="chat-input-row">
+      <div className="chat-input-row chat-input-pill">
         {allowAttachments && (
           <FileCaptureButtons
             accept="image/*,application/pdf"
@@ -152,7 +161,7 @@ export function ChatPanel({
         <textarea
           ref={textareaRef}
           rows={1}
-          placeholder="Typ een bericht…"
+          placeholder="Bericht sturen…"
           value={text}
           onChange={(e) => {
             setText(e.target.value);
@@ -165,7 +174,7 @@ export function ChatPanel({
             }
           }}
         />
-        <button className="btn-primary" onClick={send} disabled={busy || (!text.trim() && !pending)}>
+        <button className="btn-primary chat-send-btn" onClick={send} disabled={busy || (!text.trim() && !pending)}>
           <Send size={14} />
         </button>
       </div>

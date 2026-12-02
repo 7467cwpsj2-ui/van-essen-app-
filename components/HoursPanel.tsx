@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Calendar, Check, ChevronDown, Download, Pencil, Plus, Trash2, X, Zap } from "lucide-react";
+import { Check, ChevronDown, Download, Pencil, Plus, Trash2, X } from "lucide-react";
 import { createHourEntry, createWeekHourEntries, deleteHourEntry, updateHourEntry, type HoursTarget } from "@/lib/actions/hours";
 import { mondayOfWeek, weekdaysOfWeek } from "@/lib/workingDays";
 import type { HourEntry, Role } from "@/types/database";
@@ -67,6 +67,7 @@ export function HoursPanel({
   const [mode, setMode] = useState<"dag" | "week">("dag");
   const [form, setForm] = useState({ teamMemberId: currentTeamMemberId || "", workDate: todayIso, hours: "", note: "" });
   const [showDetail, setShowDetail] = useState(!!autoOpenDetail);
+  const [justAddedHours, setJustAddedHours] = useState<number | null>(null);
 
   // De uren-picker (UrenPicker) kan hierheen linken met ?open=1, bijv.
   // vanuit de "Anders…"-knop — omdat dit dezelfde paginacomponent kan
@@ -98,9 +99,12 @@ export function HoursPanel({
       return;
     }
     startTransition(() => {
-      createHourEntry(target, { teamMemberId: form.teamMemberId, workDate: form.workDate, hours, note: null }).catch((err) =>
-        alert(err instanceof Error ? err.message : "Toevoegen mislukt.")
-      );
+      createHourEntry(target, { teamMemberId: form.teamMemberId, workDate: form.workDate, hours, note: null })
+        .then(() => {
+          setJustAddedHours(hours);
+          setTimeout(() => setJustAddedHours((v) => (v === hours ? null : v)), 2000);
+        })
+        .catch((err) => alert(err instanceof Error ? err.message : "Toevoegen mislukt."));
     });
   };
 
@@ -211,24 +215,30 @@ export function HoursPanel({
               ingevuld. Wil je toch vandaag? Zet de datum hieronder terug op vandaag.
             </div>
           )}
-          <div className="quick-hours-row">
+          <div className="quick-hours-grid">
             {[4, 6, 8].map((h) => (
-              <button key={h} type="button" className="btn-ghost" onClick={() => quickAdd(h)}>
-                <Zap size={13} /> {h} uur
+              <button
+                key={h}
+                type="button"
+                className={"quick-hour-tile" + (justAddedHours === h ? " active" : "")}
+                onClick={() => quickAdd(h)}
+              >
+                {justAddedHours === h && (
+                  <span className="quick-hour-tile-check">
+                    <Check size={9} />
+                  </span>
+                )}
+                <span className="quick-hour-tile-value">{h}</span>
+                <span className="quick-hour-tile-label">uur</span>
               </button>
             ))}
+            <button type="button" className="quick-hour-tile" onClick={() => setShowDetail(true)}>
+              <span className="quick-hour-tile-value">···</span>
+              <span className="quick-hour-tile-label">anders</span>
+            </button>
           </div>
 
-          {!showDetail ? (
-            <button
-              type="button"
-              className="btn-ghost"
-              onClick={() => setShowDetail(true)}
-              style={{ alignSelf: "flex-start", marginTop: 18 }}
-            >
-              <Calendar size={13} /> Andere datum, aantal of opmerking invoeren
-            </button>
-          ) : (
+          {showDetail && (
             <>
               <div className="add-form-title" style={{ marginTop: 18 }}>
                 Andere datum / aantal / opmerking

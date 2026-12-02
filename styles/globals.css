@@ -1684,10 +1684,56 @@ a:has(> .brandmark) {
   border-radius: var(--radius-md);
   background: var(--panel-2);
 }
-.quick-hours-row {
-  display: flex;
-  flex-wrap: wrap;
+/* Grote, gelijke snelkeuze-tegels voor uren registreren — makkelijker
+   te raken dan kleine knopjes naast elkaar, en de net-ingevoerde tegel
+   licht heel even blauw op met een vinkje als bevestiging. */
+.quick-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+}
+.quick-hour-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  cursor: pointer;
+  color: inherit;
+}
+.quick-hour-tile.active {
+  background: linear-gradient(135deg, var(--brand), var(--brand-dim));
+  border-color: var(--brand);
+  color: #fff;
+}
+.quick-hour-tile-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.quick-hour-tile-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+}
+.quick-hour-tile-label {
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+.quick-hour-tile.active .quick-hour-tile-label {
+  color: rgba(255, 255, 255, 0.85);
 }
 .hours-week-group {
   margin-bottom: 6px;
@@ -3953,35 +3999,58 @@ a.dash-panel-row:hover {
   max-height: 480px;
   overflow-y: auto;
 }
-.chat-msg {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px 12px;
-  max-width: 80%;
+/* Berichtenrij: avatar (initialen) links voor anderen, geen avatar en
+   rechts uitgelijnd voor je eigen berichten — zelfde opbouw als de
+   meeste moderne chat-apps i.p.v. alleen een gekleurd kaartje. */
+.chat-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 85%;
 }
-.chat-msg.mine {
-  align-self: flex-end;
+.chat-row.mine {
+  margin-left: auto;
+  flex-direction: row-reverse;
+}
+.chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: var(--brand-soft);
+  color: var(--brand-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.chat-row-body {
+  min-width: 0;
+}
+.chat-msg {
+  background: var(--panel-2);
+  border-radius: 16px 16px 16px 4px;
+  padding: 9px 12px;
+}
+.chat-row.mine .chat-msg {
   background: linear-gradient(135deg, var(--brand), var(--brand-dim));
-  border-color: var(--brand);
+  border-radius: 16px 16px 4px 16px;
   color: #ffffff;
 }
-.chat-msg.mine .chat-date {
-  color: rgba(255, 255, 255, 0.75);
-}
-.chat-msg-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 3px;
-}
 .chat-author {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 2px;
 }
 .chat-date {
   font-size: 10px;
   color: var(--text-faint);
+  margin-top: 3px;
+}
+.chat-row.mine .chat-date {
+  text-align: right;
 }
 .chat-text {
   font-size: 13px;
@@ -4024,6 +4093,28 @@ a.dash-panel-row:hover {
   overflow-y: auto;
   line-height: 1.4;
   font-family: var(--font-body);
+}
+.chat-input-pill {
+  align-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 6px 6px 8px;
+}
+.chat-input-pill textarea {
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+}
+.chat-input-pill textarea:focus {
+  box-shadow: none;
+}
+.chat-send-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  flex-shrink: 0;
 }
 
 /* ---------- opleverpunten / klantkeuzes (generieke lijstrij) ---------- */
