@@ -3,6 +3,7 @@ import { Lock, MapPin, Search } from "lucide-react";
 import { canSeeCalc, canSeeHours, canSeeModule, canSeePrivateChat, canSeeSubsidies, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getProjectClientName } from "@/lib/clientNames";
+import { projectProgress } from "@/lib/progress";
 import { ProjectTabs } from "@/components/ProjectTabs";
 import { StatusSelect } from "@/components/StatusSelect";
 import { RouteMenu } from "@/components/RouteMenu";
@@ -10,7 +11,7 @@ import { DeleteProjectButton } from "@/components/DeleteProjectButton";
 import { EditProjectButton } from "@/components/EditProjectButton";
 import { CoverPhotoControls } from "@/components/CoverPhotoControls";
 import { ProjectNumberChip } from "@/components/ProjectNumberChip";
-import { MODULE_KEYS, type Project } from "@/types/database";
+import { MODULE_KEYS, type Project, type SchedulePhase } from "@/types/database";
 
 const STATUS_LABEL = { gepland: "Gepland", lopend: "Lopend", afgerond: "Afgerond" };
 
@@ -29,6 +30,9 @@ export default async function ProjectLayout({
   const p = project as Project;
 
   const clientName = await getProjectClientName(supabase, p.id, p.client_id);
+
+  const { data: phases } = await supabase.from("schedule_phases").select("*").eq("project_id", p.id);
+  const progress = projectProgress((phases ?? []) as SchedulePhase[]);
 
   let coverPhotoUrl: string | null = null;
   if (p.cover_photo_path) {
@@ -95,6 +99,16 @@ export default async function ProjectLayout({
                 <DeleteProjectButton projectId={p.id} projectName={p.name} />
               </>
             )}
+          </div>
+        </div>
+
+        <div className="project-header-progress">
+          <div className="project-header-progress-label">
+            <span>Voortgang</span>
+            <span className="mono">{progress}%</span>
+          </div>
+          <div className="proj-card-progress">
+            <div className="proj-card-progress-fill" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>

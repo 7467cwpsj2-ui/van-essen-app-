@@ -804,6 +804,27 @@ a:has(> .brandmark) {
   gap: var(--space-4);
   flex-wrap: wrap;
 }
+.project-header-progress {
+  position: relative;
+  margin-top: var(--space-4);
+}
+.project-header-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+.project-header.has-cover .project-header-progress-label {
+  color: rgba(255, 255, 255, 0.85);
+}
+.project-header.has-cover .project-header-progress-label .mono {
+  color: #fff;
+  font-weight: 700;
+}
+.project-header.has-cover .proj-card-progress {
+  background: rgba(255, 255, 255, 0.22);
+}
 .header-eyebrow {
   font-family: var(--font-mono);
   font-size: 10.5px;
