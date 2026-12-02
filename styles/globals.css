@@ -2575,13 +2575,149 @@ a.link-btn:hover {
   border-left-color: var(--danger);
 }
 .work-type-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--panel-2);
   color: var(--text-faint);
 }
 .work-meerwerk .work-type-icon {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
   color: var(--success);
 }
 .work-minderwerk .work-type-icon {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
+}
+/* Kaart-variant van .work-list: elke rij een losse kaart i.p.v. een
+   doorlopende lijst met streepjes — alleen voor Meer-/minderwerk, de
+   basisklasse blijft ongemoeid voor opleverpunten/klantkeuzes/dossier
+   die .work-list/.work-row ook hergebruiken. */
+.work-list.cards {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+  gap: 10px;
+}
+.work-list.cards .work-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px;
+}
+.work-list.cards .work-row:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+/* Statkaarten boven Meer-/minderwerk (meerwerk/minderwerk/gefactureerd/
+   nog te factureren) i.p.v. de smalle inline totalenbalk. */
+.work-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+}
+.work-stat-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-card);
+}
+.work-stat-card.highlight {
+  background: linear-gradient(180deg, var(--brand-soft), var(--panel) 75%);
+  border-color: color-mix(in srgb, var(--brand) 40%, var(--border));
+}
+.work-stat-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  background: var(--panel-2);
+  color: var(--text-dim);
+}
+.work-stat-icon.success {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+.work-stat-icon.danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+.work-stat-icon.brand {
+  background: var(--brand);
+  color: #fff;
+}
+.work-stat-title {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-bottom: 2px;
+}
+.work-stat-value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.work-stat-value.brand {
+  color: var(--brand-dim);
+}
+.work-stat-sub {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.work-filter-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0 4px;
+}
+.work-filter-chip {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.work-filter-chip .count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.75;
+}
+.work-filter-chip.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.work-filter-chip.active.akkoord {
+  background: var(--success);
+  border-color: var(--success);
+}
+.work-filter-chip.active.afgewezen {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.work-filter-chip.active.gefactureerd {
+  background: var(--text-dim);
+  border-color: var(--text-dim);
 }
 .work-body {
   flex: 1;

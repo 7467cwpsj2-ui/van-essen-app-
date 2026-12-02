@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
-import { FileText, Plus, Receipt, TrendingDown, TrendingUp, Trash2 } from "lucide-react";
+import { Coins, FileText, Plus, Receipt, Search, TrendingDown, TrendingUp, Trash2 } from "lucide-react";
 import { SignaturePad } from "@/components/SignaturePad";
 import { Lightbox } from "@/components/Lightbox";
 import { FileCaptureButtons } from "@/components/FileCaptureButtons";
@@ -23,6 +23,15 @@ import { useRealtimeRefresh } from "@/lib/useRealtimeRefresh";
 import { VAT_TYPE_LABEL, type ExtraWork, type ExtraWorkStatus, type ExtraWorkType, type ExtraWorkVatType, type Role, type SchedulePhase } from "@/types/database";
 
 const STATUS_LABEL: Record<ExtraWorkStatus, string> = { open: "open", akkoord: "akkoord", afgewezen: "afgewezen" };
+
+type WorkFilter = "alle" | "open" | "akkoord" | "afgewezen" | "gefactureerd";
+const FILTER_LABEL: Record<WorkFilter, string> = {
+  alle: "Alles",
+  open: "In behandeling",
+  akkoord: "Akkoord",
+  afgewezen: "Afgewezen",
+  gefactureerd: "Gefactureerd",
+};
 
 const fmtEuro = (n: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(Number(n) || 0);
 
@@ -58,8 +67,28 @@ export function ExtraWorkPanel({
   const [sigPreview, setSigPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<WorkFilter>("alle");
 
   useRealtimeRefresh("extra_work", projectId);
+
+  const searched = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? items.filter((w) => w.description.toLowerCase().includes(q)) : items;
+  }, [items, search]);
+
+  const filterCounts: Record<WorkFilter, number> = {
+    alle: searched.length,
+    open: searched.filter((w) => w.status === "open").length,
+    akkoord: searched.filter((w) => w.status === "akkoord").length,
+    afgewezen: searched.filter((w) => w.status === "afgewezen").length,
+    gefactureerd: searched.filter((w) => w.invoiced).length,
+  };
+
+  const filteredItems = useMemo(
+    () => searched.filter((w) => filter === "alle" || (filter === "gefactureerd" ? w.invoiced : w.status === filter)),
+    [searched, filter]
+  );
 
   const closeAdd = () => {
     setShowAdd(false);
@@ -233,42 +262,46 @@ export function ExtraWorkPanel({
         />
       )}
       <Lightbox src={sigPreview} onClose={() => setSigPreview(null)} />
-      {vatSections.length === 0 ? (
-        <div className="netto-bar">
-          <div className="netto-item">
-            <TrendingUp size={14} /> Meerwerk (akkoord) <b>{fmtEuro(0)}</b>
-          </div>
-          <div className="netto-item">
-            <TrendingDown size={14} /> Minderwerk (akkoord) <b>{fmtEuro(0)}</b>
-          </div>
-          <div className="netto-item netto-total">
-            Netto bij te betalen <b>{fmtEuro(0)}</b>
-          </div>
-        </div>
-      ) : (
-        vatSections.map(({ vatType, meerwerk, minderwerk, nettoInvoiced, hasInvoiced }) => (
-          <div key={vatType} className="netto-bar">
-            <div className="netto-item">
-              <TrendingUp size={14} /> Meerwerk (akkoord, {VAT_TYPE_LABEL[vatType]}) <b>{fmtEuro(meerwerk)}</b>
-            </div>
-            <div className="netto-item">
-              <TrendingDown size={14} /> Minderwerk (akkoord, {VAT_TYPE_LABEL[vatType]}) <b>{fmtEuro(minderwerk)}</b>
-            </div>
-            {hasInvoiced && (
-              <>
-                <div className="netto-item">
-                  <Receipt size={14} /> Al gefactureerd ({VAT_TYPE_LABEL[vatType]}) <b>{fmtEuro(nettoInvoiced)}</b>
+      {(vatSections.length > 0 ? vatSections : [{ vatType: "excl" as ExtraWorkVatType, meerwerk: 0, minderwerk: 0, nettoInvoiced: 0, hasInvoiced: false }]).map(
+        ({ vatType, meerwerk, minderwerk, nettoInvoiced }) => (
+          <div key={vatType}>
+            {vatSections.length > 1 && <div className="add-form-title">{VAT_TYPE_LABEL[vatType]}</div>}
+            <div className="work-stat-grid">
+              <div className="work-stat-card">
+                <div className="work-stat-icon success">
+                  <TrendingUp size={14} />
                 </div>
-                <div className="netto-item">
-                  Nog te factureren ({VAT_TYPE_LABEL[vatType]}) <b>{fmtEuro(meerwerk - minderwerk - nettoInvoiced)}</b>
+                <div className="work-stat-title">Meerwerk</div>
+                <div className="work-stat-value">{fmtEuro(meerwerk)}</div>
+                <div className="work-stat-sub">{VAT_TYPE_LABEL[vatType]}</div>
+              </div>
+              <div className="work-stat-card">
+                <div className="work-stat-icon danger">
+                  <TrendingDown size={14} />
                 </div>
-              </>
-            )}
-            <div className="netto-item netto-total">
-              Netto bij te betalen ({VAT_TYPE_LABEL[vatType]}) <b>{fmtEuro(meerwerk - minderwerk)}</b>
+                <div className="work-stat-title">Minderwerk</div>
+                <div className="work-stat-value">{fmtEuro(minderwerk)}</div>
+                <div className="work-stat-sub">{VAT_TYPE_LABEL[vatType]}</div>
+              </div>
+              <div className="work-stat-card">
+                <div className="work-stat-icon">
+                  <Receipt size={14} />
+                </div>
+                <div className="work-stat-title">Gefactureerd</div>
+                <div className="work-stat-value">{fmtEuro(nettoInvoiced)}</div>
+                <div className="work-stat-sub">{VAT_TYPE_LABEL[vatType]}</div>
+              </div>
+              <div className="work-stat-card highlight">
+                <div className="work-stat-icon brand">
+                  <Coins size={14} />
+                </div>
+                <div className="work-stat-title">Nog te factureren</div>
+                <div className="work-stat-value brand">{fmtEuro(meerwerk - minderwerk - nettoInvoiced)}</div>
+                <div className="work-stat-sub">{VAT_TYPE_LABEL[vatType]}</div>
+              </div>
             </div>
           </div>
-        ))
+        )
       )}
       {role === "klant" && (
         <div className="hint-bar">
@@ -281,9 +314,36 @@ export function ExtraWorkPanel({
           <Plus size={14} /> Meer- of minderwerk toevoegen
         </button>
       )}
-      {items.length === 0 && <div className="empty-hint">Nog geen meer- of minderwerk geregistreerd.</div>}
-      <div className="work-list">
-        {items.map((w) => {
+      {items.length === 0 ? (
+        <div className="empty-hint">Nog geen meer- of minderwerk geregistreerd.</div>
+      ) : (
+        <>
+          <div className="uren-search">
+            <Search size={14} />
+            <input
+              type="text"
+              placeholder="Zoeken in meer-/minderwerk…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="work-filter-chips">
+            {(Object.keys(FILTER_LABEL) as WorkFilter[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                className={"work-filter-chip" + (filter === key ? " active " + key : "")}
+                onClick={() => setFilter(key)}
+              >
+                {FILTER_LABEL[key]} <span className="count">{filterCounts[key]}</span>
+              </button>
+            ))}
+          </div>
+          {filteredItems.length === 0 && <div className="empty-hint small">Niets gevonden.</div>}
+        </>
+      )}
+      <div className="work-list cards">
+        {filteredItems.map((w) => {
           const phase = w.phase_id ? phases.find((ph) => ph.id === w.phase_id) : null;
           return (
             <div key={w.id} className={"work-row work-" + w.type}>
