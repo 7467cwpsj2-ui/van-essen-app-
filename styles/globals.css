@@ -1763,7 +1763,7 @@ a:has(> .brandmark) {
   color: inherit;
 }
 .quick-hour-tile.active {
-  background: linear-gradient(135deg, var(--brand), var(--brand-dim));
+  background: var(--brand);
   border-color: var(--brand);
   color: #fff;
 }
@@ -2092,7 +2092,12 @@ a.link-btn:hover {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--brand), var(--brand-dim));
+  /* Effen merkkleur i.p.v. een verloop naar --brand-dim — in donkere
+     modus is --brand-dim juist een lichtere tint (voor hover-opheldering
+     elders), wat de witte knoptekst op dat deel van het verloop minder
+     leesbaar maakte. Zelfde correctie als eerder bij de chat-bubbels en
+     de uren-knopjes. */
+  background: var(--brand);
   color: #ffffff;
   border: none;
   padding: 9px 16px;
