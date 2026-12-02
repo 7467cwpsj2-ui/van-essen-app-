@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Bell, Check, ChevronDown } from "lucide-react";
+import { Bell, Building2, Check, ChevronDown, Hammer } from "lucide-react";
 import { sendHoursReminder } from "@/lib/actions/hours";
 import { mondayOfWeek, monthRange, sundayOfWeek } from "@/lib/workingDays";
+import { colorForKey, initialsForProject } from "@/lib/projectColor";
 
 export interface HoursOverviewEntry {
   id: string;
@@ -172,48 +173,64 @@ export function HoursOverviewPanel({
       {groups.length === 0 ? (
         <div className="empty-hint small">Geen uren geregistreerd in deze periode.</div>
       ) : (
-        <div className="access-list">
-          {groups.map((g) => (
-            <div key={g.key} className={"access-item hours-row" + (expanded.has(g.key) ? " expanded" : "")}>
-              <button type="button" className="access-summary" onClick={() => toggle(g.key)}>
-                <span className="access-summary-main">
-                  <span className="access-summary-name">{g.label}</span>
-                  <span className="access-summary-sub">
-                    {g.entries.length} registratie{g.entries.length === 1 ? "" : "s"}
-                  </span>
-                </span>
-                <span className="mono" style={{ marginRight: 4 }}>
-                  {fmtHours(g.total)}
-                </span>
-                <ChevronDown size={14} className={"access-chevron" + (expanded.has(g.key) ? " open" : "")} />
-              </button>
-              {expanded.has(g.key) && (
-                <div className="access-details">
-                  <div className="task-list">
-                    {[...g.entries]
-                      .sort((a, b) => b.workDate.localeCompare(a.workDate))
-                      .map((e) => (
-                        <div key={e.id} className="task-row">
-                          <div className="task-body">
-                            <div className="task-title">{fmtDay(e.workDate)}</div>
-                            <div className="task-meta">
-                              {groupBy === "persoon" ? (
-                                <Link href={e.targetHref} className="link-btn" style={{ display: "inline" }}>
-                                  {e.targetName}
-                                </Link>
-                              ) : (
-                                <span>{e.memberName}</span>
-                              )}
-                              <span className="mono">{fmtHours(e.hours)}</span>
+        <div className="hours-groups">
+          <div className="access-list">
+            {groups.map((g) => {
+              const color = colorForKey(g.key);
+              const icon =
+                groupBy === "persoon" ? (
+                  initialsForProject(g.label)
+                ) : g.key.startsWith("q:") ? (
+                  <Hammer size={14} />
+                ) : (
+                  <Building2 size={14} />
+                );
+              return (
+                <div key={g.key} className={"access-item hours-row" + (expanded.has(g.key) ? " expanded" : "")}>
+                  <button type="button" className="access-summary" onClick={() => toggle(g.key)}>
+                    <span className="hours-group-icon" style={{ background: `${color}22`, color }}>
+                      {icon}
+                    </span>
+                    <span className="access-summary-main">
+                      <span className="access-summary-name">{g.label}</span>
+                      <span className="access-summary-sub">
+                        {g.entries.length} registratie{g.entries.length === 1 ? "" : "s"}
+                      </span>
+                    </span>
+                    <span className="mono" style={{ marginRight: 4 }}>
+                      {fmtHours(g.total)}
+                    </span>
+                    <ChevronDown size={14} className={"access-chevron" + (expanded.has(g.key) ? " open" : "")} />
+                  </button>
+                  {expanded.has(g.key) && (
+                    <div className="access-details">
+                      <div className="task-list">
+                        {[...g.entries]
+                          .sort((a, b) => b.workDate.localeCompare(a.workDate))
+                          .map((e) => (
+                            <div key={e.id} className="task-row">
+                              <div className="task-body">
+                                <div className="task-title">{fmtDay(e.workDate)}</div>
+                                <div className="task-meta">
+                                  {groupBy === "persoon" ? (
+                                    <Link href={e.targetHref} className="link-btn" style={{ display: "inline" }}>
+                                      {e.targetName}
+                                    </Link>
+                                  ) : (
+                                    <span>{e.memberName}</span>
+                                  )}
+                                  <span className="mono">{fmtHours(e.hours)}</span>
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+              );
+            })}
+          </div>
         </div>
       )}
 

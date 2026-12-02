@@ -4486,6 +4486,40 @@ a.dash-panel-row:hover {
   color: var(--brand-dim);
   font-variant-numeric: tabular-nums;
 }
+/* Eigenaar-overzicht (/uren zonder gekozen project): elke groep een
+   losse kaart met een gekleurd icoon i.p.v. een platte lijst met alleen
+   streepjes ertussen — consistent met de rest van de Uren-pagina. Scoped
+   onder .hours-groups zodat .access-list/.access-item elders (team-,
+   klant- en nacalculatielijsten) hun eigen, platte stijl behouden. */
+.hours-groups .access-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hours-groups .access-item {
+  border-bottom: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+  padding: 2px 4px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.hours-groups .access-item:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+.hours-group-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
 /* De marge is het eindantwoord van de hele nacalculatie (winst of
    verlies) — die verdient meer gewicht dan de tussentotalen erboven. */
 .calc-line-marge {
