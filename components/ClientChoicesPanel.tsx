@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { createClientChoice, decideClientChoice, deleteClientChoice, resetClientChoice } from "@/lib/actions/clientChoices";
+import { colorForKey, initialsForProject } from "@/lib/projectColor";
 import type { ClientChoice, ClientChoiceStatus, Role } from "@/types/database";
 
 const STATUS_LABEL: Record<ClientChoiceStatus, string> = { open: "Open", gekozen: "Gekozen", afgewezen: "Afgewezen" };
@@ -52,12 +53,17 @@ export function ClientChoicesPanel({
         </button>
       )}
       {choices.length === 0 && <div className="empty-hint">Nog geen klantkeuzes.</div>}
-      <div className="work-list">
-        {choices.map((c) => (
+      <div className="work-list cards">
+        {choices.map((c) => {
+          const color = colorForKey(c.category);
+          return (
           <div
             key={c.id}
             className={"list-row" + (role === "klant" && c.status === "open" ? " needs-action" : "") + (c.status !== "open" ? " is-approved" : "")}
           >
+            <div className="list-row-icon" style={{ background: `${color}22`, color }}>
+              {initialsForProject(c.category)}
+            </div>
             <div className="list-row-body">
               <div className="list-row-title">{c.category}</div>
               {c.description && <div className="list-row-sub">{c.description}</div>}
@@ -100,7 +106,8 @@ export function ClientChoicesPanel({
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
       {role === "eigenaar" && !isLocked && showAdd && (
         <div className="sig-overlay" onClick={closeAdd}>

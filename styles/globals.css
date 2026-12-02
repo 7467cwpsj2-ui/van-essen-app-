@@ -2685,9 +2685,12 @@ a.link-btn:hover {
   color: var(--danger);
 }
 /* Kaart-variant van .work-list: elke rij een losse kaart i.p.v. een
-   doorlopende lijst met streepjes — alleen voor Meer-/minderwerk, de
-   basisklasse blijft ongemoeid voor opleverpunten/klantkeuzes/dossier
-   die .work-list/.work-row ook hergebruiken. */
+   doorlopende lijst met streepjes — gebruikt door Meer-/minderwerk
+   (.work-row) en Opleverpunten/Klantkeuzes (.list-row). Het
+   opleverdossier (dat dezelfde .work-list/.list-row-klassen ook
+   hergebruikt voor zijn samenvatting) behoudt bewust zijn eigen,
+   eenvoudigere/compactere lijststijl — dat is een afgerond document, geen
+   doorlopende werklijst. */
 .work-list.cards {
   background: transparent;
   border: none;
@@ -2695,16 +2698,35 @@ a.link-btn:hover {
   overflow: visible;
   gap: 10px;
 }
-.work-list.cards .work-row {
+.work-list.cards .work-row,
+.work-list.cards .list-row {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--panel);
   box-shadow: var(--shadow-card);
   padding: 12px 14px;
 }
-.work-list.cards .work-row:hover {
+.work-list.cards .work-row:hover,
+.work-list.cards .list-row:hover {
   background: var(--panel);
   border-color: var(--border-strong);
+}
+.work-list.cards .list-row {
+  border-bottom: none;
+}
+.work-list.cards .list-row.needs-action {
+  border-color: color-mix(in srgb, var(--attention) 35%, var(--border));
+}
+.list-row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--panel-2);
+  color: var(--text-faint);
 }
 
 /* Statkaarten boven Meer-/minderwerk (meerwerk/minderwerk/gefactureerd/

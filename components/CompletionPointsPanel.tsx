@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, FileText, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, FileText, ImagePlus, Plus, Trash2 } from "lucide-react";
 import {
   approveCompletionPoint,
   createCompletionPoint,
@@ -137,7 +137,7 @@ export function CompletionPointsPanel({
         </button>
       )}
       {points.length === 0 && <div className="empty-hint">Nog geen opleverpunten.</div>}
-      <div className="work-list">
+      <div className="work-list cards">
         {points.map((p) => {
           const canMarkReady =
             !isLocked && p.status === "open" && (role === "eigenaar" || (role === "team" && p.responsible_team_member_id === currentTeamMemberId));
@@ -154,12 +154,14 @@ export function CompletionPointsPanel({
                 <a href={p.photoUrl} target="_blank" rel="noreferrer" className="cp-thumb-btn cp-thumb-pdf" title="Bestand openen">
                   <FileText size={20} />
                 </a>
+              ) : p.photoUrl ? (
+                <button type="button" className="thumb-btn cp-thumb-btn" onClick={() => setPreview(p.photoUrl)} title="Foto vergroten">
+                  <img src={p.photoUrl} alt="" className="cp-thumb" />
+                </button>
               ) : (
-                p.photoUrl && (
-                  <button type="button" className="thumb-btn cp-thumb-btn" onClick={() => setPreview(p.photoUrl)} title="Foto vergroten">
-                    <img src={p.photoUrl} alt="" className="cp-thumb" />
-                  </button>
-                )
+                <div className="list-row-icon">
+                  <ClipboardCheck size={16} />
+                </div>
               )}
               <div className="list-row-body">
                 <div className="list-row-title">{p.description}</div>
