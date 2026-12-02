@@ -26,16 +26,16 @@ import { updateHiddenTabs } from "@/lib/actions/projects";
 import type { ModuleKey } from "@/types/database";
 
 const TAB_META: Record<ModuleKey, { icon: React.ReactNode; label: string }> = {
-  planning: { icon: <ClipboardList size={14} />, label: "Te doen" },
-  bouwplanning: { icon: <CalendarRange size={14} />, label: "Bouwplanning" },
-  tekeningen: { icon: <ImageIcon size={14} />, label: "Tekeningen" },
-  fotos: { icon: <Camera size={14} />, label: "Foto's" },
-  meerwerk: { icon: <Euro size={14} />, label: "Meer-/minderwerk" },
-  chat: { icon: <MessageCircle size={14} />, label: "Chat" },
-  notities: { icon: <MessageSquare size={14} />, label: "Notities" },
-  opleverpunten: { icon: <ClipboardCheck size={14} />, label: "Opleverpunten" },
-  klantkeuzes: { icon: <Palette size={14} />, label: "Klantkeuzes" },
-  dossier: { icon: <Archive size={14} />, label: "Opleverdossier" },
+  planning: { icon: <ClipboardList size={18} />, label: "Te doen" },
+  bouwplanning: { icon: <CalendarRange size={18} />, label: "Bouwplanning" },
+  tekeningen: { icon: <ImageIcon size={18} />, label: "Tekeningen" },
+  fotos: { icon: <Camera size={18} />, label: "Foto's" },
+  meerwerk: { icon: <Euro size={18} />, label: "Meer-/minderwerk" },
+  chat: { icon: <MessageCircle size={18} />, label: "Chat" },
+  notities: { icon: <MessageSquare size={18} />, label: "Notities" },
+  opleverpunten: { icon: <ClipboardCheck size={18} />, label: "Opleverpunten" },
+  klantkeuzes: { icon: <Palette size={18} />, label: "Klantkeuzes" },
+  dossier: { icon: <Archive size={18} />, label: "Opleverdossier" },
 };
 
 const TAB_ORDER: ModuleKey[] = [
@@ -98,11 +98,11 @@ export function ProjectTabs({
 
   const candidates: TabCandidate[] = [
     ...TAB_ORDER.filter((t) => visibleTabs.includes(t)).map((key) => ({ key, label: TAB_META[key].label, icon: TAB_META[key].icon, visible: true })),
-    { key: "uren", label: "Uren", icon: <Clock size={14} />, visible: showHours },
-    { key: "nacalculatie", label: "Nacalculatie", icon: <TrendingUp size={14} />, visible: showCalc },
-    { key: "subsidie", label: "Subsidie", icon: <Leaf size={14} />, visible: showSubsidies },
-    { key: "machtiging", label: "Machtiging", icon: <FileSignature size={14} />, visible: showAuthorization },
-    { key: "privechat", label: "Direct contact", icon: <Lock size={14} />, visible: showPrivateChat },
+    { key: "uren", label: "Uren", icon: <Clock size={18} />, visible: showHours },
+    { key: "nacalculatie", label: "Nacalculatie", icon: <TrendingUp size={18} />, visible: showCalc },
+    { key: "subsidie", label: "Subsidie", icon: <Leaf size={18} />, visible: showSubsidies },
+    { key: "machtiging", label: "Machtiging", icon: <FileSignature size={18} />, visible: showAuthorization },
+    { key: "privechat", label: "Direct contact", icon: <Lock size={18} />, visible: showPrivateChat },
   ].filter((t) => t.visible);
 
   const shown = candidates.filter((t) => !hiddenTabs.includes(t.key));
@@ -136,7 +136,8 @@ export function ProjectTabs({
             const active = pathname.startsWith(href);
             return (
               <Link key={t.key} href={href} className={"tab-btn" + (active ? " active" : "")}>
-                {t.icon} {t.label}
+                {t.icon}
+                <span className="tab-btn-label">{t.label}</span>
               </Link>
             );
           })}
