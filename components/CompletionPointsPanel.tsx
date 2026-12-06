@@ -1,12 +1,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, ClipboardCheck, FileText, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, FileText, ImagePlus, Lock, LockOpen, Plus, Trash2 } from "lucide-react";
 import {
   approveCompletionPoint,
+  closeCompletionPoints,
   createCompletionPoint,
   deleteCompletionPoint,
   markCompletionPointReady,
+  reopenCompletionPoints,
   resetCompletionPoint,
   reviewCompletionPoint,
 } from "@/lib/actions/completionPoints";
@@ -36,11 +38,17 @@ export interface CompletionPointWithPhoto extends CompletionPoint {
   photoUrl: string | null;
 }
 
+function fmtClosedDate(iso: string) {
+  return new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso));
+}
+
 export function CompletionPointsPanel({
   projectId,
   role,
   currentTeamMemberId,
   isLocked,
+  closedAt,
+  closedBy,
   points,
   teamMembers,
   hideAddForm,
@@ -49,6 +57,8 @@ export function CompletionPointsPanel({
   role: Role;
   currentTeamMemberId: string | null;
   isLocked: boolean;
+  closedAt?: string | null;
+  closedBy?: string | null;
   points: CompletionPointWithPhoto[];
   teamMembers: { id: string; name: string }[];
   hideAddForm?: boolean;
@@ -60,6 +70,13 @@ export function CompletionPointsPanel({
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, { responsibleTeamMemberId: string; deadline: string }>>({});
   const [showAdd, setShowAdd] = useState(false);
   const [, startTransition] = useTransition();
+
+  const isClosed = !!closedAt;
+  const toggleClosed = () => {
+    setBusy(true);
+    const fn = isClosed ? reopenCompletionPoints(projectId) : closeCompletionPoints(projectId);
+    fn.catch((err) => alert(err instanceof Error ? err.message : "Actie mislukt.")).finally(() => setBusy(false));
+  };
 
   useRealtimeRefresh("completion_points", projectId);
 
@@ -120,12 +137,40 @@ export function CompletionPointsPanel({
   const setDraft = (id: string, patch: Partial<{ responsibleTeamMemberId: string; deadline: string }>) =>
     setReviewDrafts((prev) => ({ ...prev, [id]: { ...draftFor(id), ...patch } }));
 
-  const canCreate = (role === "eigenaar" || role === "klant") && !isLocked && !hideAddForm;
+  const canCreate = (role === "eigenaar" || (role === "klant" && !isClosed)) && !isLocked && !hideAddForm;
 
   return (
     <div className="panel">
       <Lightbox src={preview} onClose={() => setPreview(null)} />
-      {role === "klant" && (
+      {!hideAddForm && role === "eigenaar" && !isLocked && (
+        <div className="completion-points-close-row">
+          {isClosed && (
+            <span className="closed-badge">
+              <Lock size={11} />
+              Gesloten voor toevoegen{closedBy ? ` door ${closedBy}` : ""}
+              {closedAt ? ` · ${fmtClosedDate(closedAt)}` : ""}
+            </span>
+          )}
+          <button type="button" className="btn-ghost" disabled={busy} onClick={toggleClosed}>
+            {isClosed ? (
+              <>
+                <LockOpen size={13} /> Heropenen
+              </>
+            ) : (
+              <>
+                <Lock size={13} /> Sluiten voor toevoegen
+              </>
+            )}
+          </button>
+        </div>
+      )}
+      {role === "klant" && isClosed && (
+        <div className="hint-bar">
+          De oplever is afgerond — er kunnen geen nieuwe opleverpunten meer worden toegevoegd. Vink bestaande punten af zodra ze klaar
+          zijn.
+        </div>
+      )}
+      {role === "klant" && !isClosed && (
         <div className="hint-bar">
           Zodra een punt &ldquo;gereed gemeld&rdquo; is, kun jij het hier goedkeuren. Meld je zelf een nieuw punt, dan controleert de
           eigenaar dat eerst voordat er iemand aan gekoppeld wordt.

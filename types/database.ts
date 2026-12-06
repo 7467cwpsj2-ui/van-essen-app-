@@ -158,6 +158,8 @@ export interface Project {
   project_number_year: number | null;
   offer_number: string | null;
   invoice_numbers: string[];
+  completion_points_closed_at: string | null;
+  completion_points_closed_by: string | null;
 }
 
 export interface SchedulePhase {

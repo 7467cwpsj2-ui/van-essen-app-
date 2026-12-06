@@ -24,6 +24,13 @@ export async function createCompletionPoint(
   const supabase = createClient();
   const isClient = current.profile.role === "klant";
 
+  if (isClient) {
+    const { data: project } = await supabase.from("projects").select("completion_points_closed_at").eq("id", projectId).single();
+    if (project?.completion_points_closed_at) {
+      throw new Error("De oplever is afgerond — er kunnen geen nieuwe opleverpunten meer worden toegevoegd.");
+    }
+  }
+
   let responsibleName: string | null = null;
   if (!isClient && data.responsibleTeamMemberId) {
     const { data: member } = await supabase.from("team_members").select("name").eq("id", data.responsibleTeamMemberId).single();
@@ -153,6 +160,27 @@ export async function deleteCompletionPoint(projectId: string, id: string) {
   await requireOwner();
   const supabase = createClient();
   const { error } = await supabase.from("completion_points").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  revalidatePath(`/projects/${projectId}/opleverpunten`);
+}
+
+// Sluit opleverpunten voor toevoegen — los van het ondertekende
+// opleverdossier (dat het hele project vergrendelt). De klant kan
+// daarna geen nieuwe punten meer indienen, maar bestaand afvinken/
+// goedkeuren blijft gewoon werken; de eigenaar kan altijd blijven
+// toevoegen en op elk moment weer heropenen.
+export async function closeCompletionPoints(projectId: string) {
+  await requireOwner();
+  const supabase = createClient();
+  const { error } = await supabase.rpc("close_completion_points", { p_project_id: projectId });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/projects/${projectId}/opleverpunten`);
+}
+
+export async function reopenCompletionPoints(projectId: string) {
+  await requireOwner();
+  const supabase = createClient();
+  const { error } = await supabase.rpc("reopen_completion_points", { p_project_id: projectId });
   if (error) throw new Error(error.message);
   revalidatePath(`/projects/${projectId}/opleverpunten`);
 }

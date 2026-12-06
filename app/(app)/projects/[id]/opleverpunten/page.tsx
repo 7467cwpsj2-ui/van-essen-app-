@@ -14,7 +14,11 @@ export default async function OpleverpuntenPage({ params }: { params: { id: stri
   const [{ data: points }, { data: teamMembers }, { data: project }] = await Promise.all([
     supabase.from("completion_points").select("*").eq("project_id", params.id).order("created_at"),
     supabase.from("team_members").select("*").order("name"),
-    supabase.from("projects").select("delivery_signed_at").eq("id", params.id).single(),
+    supabase
+      .from("projects")
+      .select("delivery_signed_at, completion_points_closed_at, completion_points_closed_by")
+      .eq("id", params.id)
+      .single(),
   ]);
 
   const rows = (points ?? []) as CompletionPoint[];
@@ -28,12 +32,16 @@ export default async function OpleverpuntenPage({ params }: { params: { id: stri
     photoUrl: (p.photo_path ? urlByPath.get(p.photo_path) : null) ?? null,
   }));
 
+  const p = project as Pick<Project, "delivery_signed_at" | "completion_points_closed_at" | "completion_points_closed_by"> | null;
+
   return (
     <CompletionPointsPanel
       projectId={params.id}
       role={current.profile.role}
       currentTeamMemberId={current.profile.team_member_id}
-      isLocked={!!(project as Pick<Project, "delivery_signed_at"> | null)?.delivery_signed_at}
+      isLocked={!!p?.delivery_signed_at}
+      closedAt={p?.completion_points_closed_at ?? null}
+      closedBy={p?.completion_points_closed_by ?? null}
       points={withPhotos}
       teamMembers={((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name }))}
     />
