@@ -337,7 +337,7 @@ for i, r in enumerate(rows):
     y -= 9 * mm
 
 # ---------- opmerkingen ----------
-oy2, ot = 98 * mm, 200 * mm
+oy2, ot = 112 * mm, 200 * mm
 c.rect(RX, oy2, RW, ot - oy2)
 c.setFont("Helvetica", 7); c.drawString(RX + 2 * mm, ot - 5 * mm, "Opmerkingen / open punten:")
 notes = [
@@ -362,11 +362,14 @@ for n in notes:
     c.drawString(RX + 3 * mm, yy, n); yy -= 4.6 * mm
 
 # ---------- title block ----------
-TX, TY, TW, TH = 312 * mm, 12 * mm, 98 * mm, 82 * mm
+TX, TY, TW, TH = 312 * mm, 12 * mm, 98 * mm, 96 * mm
+HEAD = 14 * mm  # bedrijfsstrook bovenin stempel
+BEDRIJF = "Van Essen Bouw & Onderhoud"
 c.setLineWidth(0.6); c.rect(TX, TY, TW, TH)
 fields = [
     ("project:", "Verbouwing woning Pelikaanstraat 29"),
     ("opdrachtgever:", ""),
+    ("getekend:", BEDRIJF),
     ("betreft:", "Plattegrond begane grond bestaand / nieuw"),
     ("werknummer:", ""),
     ("fase:", "Schetsontwerp"),
@@ -376,13 +379,16 @@ fields = [
     ("schaal:", "1:50"),
     ("status:", "CONCEPT"),
 ]
-rh = (TH - 16 * mm) / len(fields)
+c.setLineWidth(0.6); c.line(TX, TY + TH - HEAD, TX + TW, TY + TH - HEAD)
+c.setFont("Helvetica-Bold", 12); c.drawString(TX + 3 * mm, TY + TH - 7 * mm, BEDRIJF)
+c.setFont("Helvetica", 6.5); c.drawString(TX + 3 * mm, TY + TH - 11.5 * mm, "bouw, verbouw en onderhoud")
+rh = (TH - HEAD - 16 * mm) / len(fields)
 for i, (k, v) in enumerate(fields):
-    yl = TY + TH - (i + 1) * rh
+    yl = TY + TH - HEAD - (i + 1) * rh
     c.setLineWidth(0.3); c.line(TX, yl, TX + TW, yl)
     c.setFont("Helvetica", 6.5); c.drawString(TX + 2 * mm, yl + 2 * mm, k)
     c.drawString(TX + 25 * mm, yl + 2 * mm, v)
-c.line(TX + 23 * mm, TY + 16 * mm, TX + 23 * mm, TY + TH)
+c.line(TX + 23 * mm, TY + 16 * mm, TX + 23 * mm, TY + TH - HEAD)
 c.setFont("Helvetica", 6.5)
 c.drawString(TX + 2 * mm, TY + 10 * mm, "maten in het werk te controleren !")
 c.drawString(TX + 2 * mm, TY + 5 * mm, "constructie volgens opgave constructeur !")
