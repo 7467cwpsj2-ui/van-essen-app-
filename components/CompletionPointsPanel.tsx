@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { CheckCircle2, ClipboardCheck, FileText, ImagePlus, Lock, LockOpen, Plus, Trash2 } from "lucide-react";
 import {
   approveCompletionPoint,
@@ -77,6 +77,42 @@ export function CompletionPointsPanel({
     const fn = isClosed ? reopenCompletionPoints(projectId) : closeCompletionPoints(projectId);
     fn.catch((err) => alert(err instanceof Error ? err.message : "Actie mislukt.")).finally(() => setBusy(false));
   };
+
+  // Elk "bedrijf" is hier een teamlid-record (onderaannemer of eigen
+  // personeel) — meerdere mensen van hetzelfde bedrijf kunnen onder
+  // hetzelfde teamlid-record inloggen, dus filteren op teamlid-id is
+  // filteren per bedrijf. Puur een weergavefilter: iedereen kon deze
+  // punten al zien, dit maakt het alleen overzichtelijker.
+  const companies = useMemo(() => {
+    const map = new Map<string, { id: string; name: string; count: number }>();
+    let unassignedCount = 0;
+    for (const p of points) {
+      if (p.responsible_team_member_id) {
+        const entry = map.get(p.responsible_team_member_id) ?? {
+          id: p.responsible_team_member_id,
+          name: p.responsible_name || "Onbekend",
+          count: 0,
+        };
+        entry.count += 1;
+        map.set(p.responsible_team_member_id, entry);
+      } else {
+        unassignedCount += 1;
+      }
+    }
+    return { list: Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name)), unassignedCount };
+  }, [points]);
+
+  const [companyFilter, setCompanyFilter] = useState<string>(() =>
+    role === "team" && currentTeamMemberId && points.some((p) => p.responsible_team_member_id === currentTeamMemberId)
+      ? currentTeamMemberId
+      : "alle"
+  );
+  const showCompanyFilter = companies.list.length + (companies.unassignedCount > 0 ? 1 : 0) > 1;
+  const filteredPoints = useMemo(() => {
+    if (companyFilter === "alle") return points;
+    if (companyFilter === "__unassigned__") return points.filter((p) => !p.responsible_team_member_id);
+    return points.filter((p) => p.responsible_team_member_id === companyFilter);
+  }, [points, companyFilter]);
 
   useRealtimeRefresh("completion_points", projectId);
 
@@ -181,9 +217,43 @@ export function CompletionPointsPanel({
           <Plus size={14} /> Opleverpunt toevoegen
         </button>
       )}
-      {points.length === 0 && <div className="empty-hint">Nog geen opleverpunten.</div>}
+      {points.length === 0 ? (
+        <div className="empty-hint">Nog geen opleverpunten.</div>
+      ) : (
+        showCompanyFilter && (
+          <div className="filter-chips">
+            <button
+              type="button"
+              className={"filter-chip" + (companyFilter === "alle" ? " active" : "")}
+              onClick={() => setCompanyFilter("alle")}
+            >
+              Alle bedrijven <span className="count">{points.length}</span>
+            </button>
+            {companies.list.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={"filter-chip" + (companyFilter === c.id ? " active" : "")}
+                onClick={() => setCompanyFilter(c.id)}
+              >
+                {c.name} <span className="count">{c.count}</span>
+              </button>
+            ))}
+            {companies.unassignedCount > 0 && (
+              <button
+                type="button"
+                className={"filter-chip" + (companyFilter === "__unassigned__" ? " active" : "")}
+                onClick={() => setCompanyFilter("__unassigned__")}
+              >
+                Niet toegewezen <span className="count">{companies.unassignedCount}</span>
+              </button>
+            )}
+          </div>
+        )
+      )}
+      {points.length > 0 && filteredPoints.length === 0 && <div className="empty-hint small">Niets gevonden voor dit filter.</div>}
       <div className="work-list cards">
-        {points.map((p) => {
+        {filteredPoints.map((p) => {
           const canMarkReady =
             !isLocked && p.status === "open" && (role === "eigenaar" || (role === "team" && p.responsible_team_member_id === currentTeamMemberId));
           const canApprove = !isLocked && p.status === "gereed" && (role === "eigenaar" || role === "klant");
