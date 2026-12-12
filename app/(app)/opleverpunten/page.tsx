@@ -18,7 +18,7 @@ export default async function AlleOpleverpuntenPage() {
     supabase.from("team_members").select("*").order("name"),
   ]);
 
-  const teamMemberOptions = ((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name }));
+  const teamMemberOptions = ((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name, member_type: m.member_type }));
   const projectIds = (projects ?? []).map((p) => p.id);
 
   const { data: allPoints } =

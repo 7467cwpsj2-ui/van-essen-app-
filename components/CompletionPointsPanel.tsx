@@ -19,7 +19,7 @@ import { Lightbox } from "@/components/Lightbox";
 import { processUploadedFile } from "@/lib/fileProcessing";
 import { createClient } from "@/lib/supabase/client";
 import { uploadWithRetry } from "@/lib/uploadWithRetry";
-import type { CompletionPoint, CompletionPointStatus, Role } from "@/types/database";
+import type { CompletionPoint, CompletionPointStatus, Role, TeamMemberType } from "@/types/database";
 
 const STATUS_LABEL: Record<CompletionPointStatus, string> = {
   nieuw: "Nieuw — te controleren",
@@ -33,6 +33,14 @@ const STATUS_CLASS: Record<CompletionPointStatus, string> = {
   gereed: "stamp-open",
   goedgekeurd: "stamp-akkoord",
 };
+
+// Eigen personeel is geen apart "bedrijf" — die vallen allemaal onder
+// Van Essen Bouw & Onderhoud zelf, dus worden in het bedrijvenfilter
+// samen onder deze naam getoond i.p.v. los per medewerker (dat oogde
+// niet professioneel richting onderaannemers/klant).
+const OWN_COMPANY_NAME = "Van Essen Bouw & Onderhoud";
+const OWN_STAFF_FILTER = "__own_staff__";
+const UNASSIGNED_FILTER = "__unassigned__";
 
 export interface CompletionPointWithPhoto extends CompletionPoint {
   photoUrl: string | null;
@@ -60,7 +68,7 @@ export function CompletionPointsPanel({
   closedAt?: string | null;
   closedBy?: string | null;
   points: CompletionPointWithPhoto[];
-  teamMembers: { id: string; name: string }[];
+  teamMembers: { id: string; name: string; member_type: TeamMemberType }[];
   hideAddForm?: boolean;
 }) {
   const [form, setForm] = useState({ description: "", note: "", responsibleTeamMemberId: "", deadline: "" });
@@ -78,41 +86,58 @@ export function CompletionPointsPanel({
     fn.catch((err) => alert(err instanceof Error ? err.message : "Actie mislukt.")).finally(() => setBusy(false));
   };
 
-  // Elk "bedrijf" is hier een teamlid-record (onderaannemer of eigen
-  // personeel) — meerdere mensen van hetzelfde bedrijf kunnen onder
-  // hetzelfde teamlid-record inloggen, dus filteren op teamlid-id is
-  // filteren per bedrijf. Puur een weergavefilter: iedereen kon deze
-  // punten al zien, dit maakt het alleen overzichtelijker.
+  // Elk onderaannemer-"bedrijf" is hier een teamlid-record — meerdere
+  // mensen van hetzelfde bedrijf kunnen onder hetzelfde teamlid-record
+  // inloggen, dus filteren op teamlid-id is filteren per bedrijf. Eigen
+  // personeel is geen los bedrijf en wordt daarom samen onder Van Essen
+  // Bouw & Onderhoud getoond, niet per medewerker. Puur een
+  // weergavefilter: iedereen kon deze punten al zien, dit maakt het
+  // alleen overzichtelijker.
+  const memberTypeById = useMemo(() => new Map(teamMembers.map((m) => [m.id, m.member_type])), [teamMembers]);
+
   const companies = useMemo(() => {
     const map = new Map<string, { id: string; name: string; count: number }>();
     let unassignedCount = 0;
+    let ownStaffCount = 0;
     for (const p of points) {
-      if (p.responsible_team_member_id) {
-        const entry = map.get(p.responsible_team_member_id) ?? {
-          id: p.responsible_team_member_id,
-          name: p.responsible_name || "Onbekend",
-          count: 0,
-        };
-        entry.count += 1;
-        map.set(p.responsible_team_member_id, entry);
-      } else {
+      if (!p.responsible_team_member_id) {
         unassignedCount += 1;
+        continue;
       }
+      if (memberTypeById.get(p.responsible_team_member_id) === "personeel") {
+        ownStaffCount += 1;
+        continue;
+      }
+      const entry = map.get(p.responsible_team_member_id) ?? {
+        id: p.responsible_team_member_id,
+        name: p.responsible_name || "Onbekend",
+        count: 0,
+      };
+      entry.count += 1;
+      map.set(p.responsible_team_member_id, entry);
     }
-    return { list: Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name)), unassignedCount };
-  }, [points]);
+    return { list: Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name)), unassignedCount, ownStaffCount };
+  }, [points, memberTypeById]);
 
-  const [companyFilter, setCompanyFilter] = useState<string>(() =>
-    role === "team" && currentTeamMemberId && points.some((p) => p.responsible_team_member_id === currentTeamMemberId)
-      ? currentTeamMemberId
-      : "alle"
-  );
-  const showCompanyFilter = companies.list.length + (companies.unassignedCount > 0 ? 1 : 0) > 1;
+  const [companyFilter, setCompanyFilter] = useState<string>(() => {
+    if (role !== "team" || !currentTeamMemberId) return "alle";
+    if (memberTypeById.get(currentTeamMemberId) === "personeel") {
+      return points.some((p) => p.responsible_team_member_id && memberTypeById.get(p.responsible_team_member_id) === "personeel")
+        ? OWN_STAFF_FILTER
+        : "alle";
+    }
+    return points.some((p) => p.responsible_team_member_id === currentTeamMemberId) ? currentTeamMemberId : "alle";
+  });
+  const showCompanyFilter =
+    companies.list.length + (companies.unassignedCount > 0 ? 1 : 0) + (companies.ownStaffCount > 0 ? 1 : 0) > 1;
   const filteredPoints = useMemo(() => {
     if (companyFilter === "alle") return points;
-    if (companyFilter === "__unassigned__") return points.filter((p) => !p.responsible_team_member_id);
+    if (companyFilter === UNASSIGNED_FILTER) return points.filter((p) => !p.responsible_team_member_id);
+    if (companyFilter === OWN_STAFF_FILTER) {
+      return points.filter((p) => p.responsible_team_member_id && memberTypeById.get(p.responsible_team_member_id) === "personeel");
+    }
     return points.filter((p) => p.responsible_team_member_id === companyFilter);
-  }, [points, companyFilter]);
+  }, [points, companyFilter, memberTypeById]);
 
   useRealtimeRefresh("completion_points", projectId);
 
@@ -229,6 +254,15 @@ export function CompletionPointsPanel({
             >
               Alle bedrijven <span className="count">{points.length}</span>
             </button>
+            {companies.ownStaffCount > 0 && (
+              <button
+                type="button"
+                className={"filter-chip" + (companyFilter === OWN_STAFF_FILTER ? " active" : "")}
+                onClick={() => setCompanyFilter(OWN_STAFF_FILTER)}
+              >
+                {OWN_COMPANY_NAME} <span className="count">{companies.ownStaffCount}</span>
+              </button>
+            )}
             {companies.list.map((c) => (
               <button
                 key={c.id}
@@ -242,8 +276,8 @@ export function CompletionPointsPanel({
             {companies.unassignedCount > 0 && (
               <button
                 type="button"
-                className={"filter-chip" + (companyFilter === "__unassigned__" ? " active" : "")}
-                onClick={() => setCompanyFilter("__unassigned__")}
+                className={"filter-chip" + (companyFilter === UNASSIGNED_FILTER ? " active" : "")}
+                onClick={() => setCompanyFilter(UNASSIGNED_FILTER)}
               >
                 Niet toegewezen <span className="count">{companies.unassignedCount}</span>
               </button>

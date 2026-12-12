@@ -43,7 +43,7 @@ export default async function OpleverpuntenPage({ params }: { params: { id: stri
       closedAt={p?.completion_points_closed_at ?? null}
       closedBy={p?.completion_points_closed_by ?? null}
       points={withPhotos}
-      teamMembers={((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name }))}
+      teamMembers={((teamMembers ?? []) as TeamMember[]).map((m) => ({ id: m.id, name: m.name, member_type: m.member_type }))}
     />
   );
 }
